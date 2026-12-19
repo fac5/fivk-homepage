@@ -1,9 +1,13 @@
 {
   "name": "fivk-homepage",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Fivk 的个人主页 —— 简洁、轻量的数字名片。",
+  "homepage": "https://fivk.cn/",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
