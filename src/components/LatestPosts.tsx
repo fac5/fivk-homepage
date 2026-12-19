@@ -1,23 +1,46 @@
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Rss } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import postsData from '../data/posts.json';
+import { fetchLivePosts, sameFeedPosts } from '../lib/liveRss';
+import type { FeedPost } from '../lib/liveRss';
 
-interface PostItem {
-  title: string;
-  url: string;
-  date: string;
-  publishedAt: string | null;
-}
-
-const latestPosts = (postsData.items as PostItem[]).slice(0, 3);
+/** 构建时写入的预渲染快照：负责首屏、SEO 与实时读取失败时的兜底 */
+const snapshotPosts: FeedPost[] = (postsData.items as FeedPost[]).slice(0, 3);
 
 /**
- * 最新文章：展示 Fivk Blog RSS 中按发布时间排序的最新三篇文章。
- * 文章数据在构建时由 scripts/fetch-rss.mjs 抓取并写入 src/data/posts.json，页面本身不请求第三方接口。
+ * 最新文章：
+ * 1. 首屏直接展示预渲染的三篇文章（爬虫与禁用 JS 时也能看到）；
+ * 2. 页面加载后实时请求同源 /rss-feed（Nginx 反向代理到 Fivk Blog RSS），
+ *    按发布时间取最新三篇并更新列表，有新文章立即生效，无需定时任务；
+ * 3. 代理未配置、超时或网络异常时，安静地保留预渲染快照。
  */
 export function LatestPosts() {
   const { sections, rss, sites } = siteConfig;
   const blogUrl = sites.find((site) => site.id === 'blog')?.url ?? 'https://blog.fivk.cn/';
+  const [livePosts, setLivePosts] = useState<FeedPost[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchLivePosts(rss.liveUrl)
+      .then((items) => {
+        if (cancelled) return;
+        setLivePosts((previous) => {
+          const current = previous ?? snapshotPosts;
+          return sameFeedPosts(current, items) ? previous : items;
+        });
+      })
+      .catch(() => {
+        // 实时读取失败不打扰访客，继续展示预渲染快照
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [rss.liveUrl]);
+
+  const posts = livePosts ?? snapshotPosts;
 
   return (
     <section className="posts reveal" style={{ animationDelay: '420ms' }} aria-labelledby="posts-title">
@@ -40,9 +63,9 @@ export function LatestPosts() {
         </a>
       </div>
 
-      {latestPosts.length > 0 ? (
+      {posts.length > 0 ? (
         <ul className="post-list">
-          {latestPosts.map((post) => (
+          {posts.map((post) => (
             <li key={post.url} className="post-item">
               <a className="post-link" href={post.url} target="_blank" rel="noopener noreferrer">
                 <time className="post-date" dateTime={post.date}>
