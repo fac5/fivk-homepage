@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.2.1] - 2026-12-19
+
+按使用反馈将默认自动同步频率调整为每天一次，并明确手动打包部署与自动同步的衔接。
+
+### 变更
+
+- `deploy/fivk-sync.timer`：默认调度由每 15 分钟（`OnCalendar=*:0/15`）改为每天凌晨 04:30（`OnCalendar=*-*-* 04:30:00`，服务器本地时区）；保留 `Persistent=true`（关机错过时下次开机补跑）、`AccuracySec=1min`、`RandomizedDelaySec=30`。
+- `README.md`：同步频率说明统一更新为每天 04:30（需要立即更新时可手动触发 `sudo systemctl start fivk-sync.service`）；新增“手动打包部署与自动同步的关系”说明；上传命令由 `scp -r ./dist/*` 改为先清空临时目录再 `scp -r ./dist/.`，确保隐藏的 `.fivk-homepage` 构建标记一并上传，避免首次启用自动同步时被目录保护拒绝。
+- 版本号更新为 `1.2.1`。
+
+### 说明
+
+- 只执行 `npm run build` 并上传 `dist/` 仅完成当次更新，不会自动安装定时任务；持续自动同步仍需在服务器按 README 第八节启用 `fivk-sync.timer`。
+- 页面代码、自动同步脚本逻辑与站点功能无变化；本次仅调整默认调度、文档与版本号。
+
+### 验证
+
+- `npm run typecheck`、`npm run build` 通过。
+- 核对 `deploy/fivk-sync.timer` 的 `OnCalendar=*-*-* 04:30:00`、服务配置与 README 频率说明一致；Git 工作区干净。
+
 ## [1.2.0] - 2026-12-19
 
 新增 RSS 自动同步与安全部署方案：博客发布新文章后，首页自动更新，无需手动构建和上传。
@@ -159,6 +179,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.2.1]: https://fivk.cn/
 [1.2.0]: https://fivk.cn/
 [1.1.1]: https://fivk.cn/
 [1.1.0]: https://fivk.cn/
