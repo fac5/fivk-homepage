@@ -12,7 +12,11 @@ export interface RssLink {
   label: string;
   /** RSS 订阅地址（用于访客点击订阅与构建时抓取） */
   url: string;
-  /** 浏览器每次访问时实时读取的同源代理路径（Nginx location 与此保持一致） */
+  /**
+   * 可选的实时读取地址，浏览器每次访问时请求它来刷新文章。
+   * - 留空（默认）：不发起任何请求，只展示构建时抓取并预渲染的三篇文章，直接上传 dist/ 即可，无需配置服务器。
+   * - 填 '/rss-feed'：需要按 README 第八节在 Nginx 配置同源反向代理，访客打开页面时自动更新到博客最新文章。
+   */
   liveUrl: string;
   /** 读屏软件朗读的说明 */
   ariaLabel: string;
@@ -66,14 +70,14 @@ export const siteConfig = {
   },
 
   /**
-   * RSS 订阅与实时读取配置：
+   * RSS 订阅与文章快照配置：
    * - url：访客点击订阅、构建脚本抓取快照使用的真实 RSS 地址；
-   * - liveUrl：前端每次访问时请求的同源地址，由 Nginx 反向代理到上面的 url（默认 /rss-feed）。
+   * - liveUrl：可选的实时读取地址。默认留空，直接上传构建产物即可，不需要任何服务器配置。
    */
   rss: {
     label: 'RSS',
     url: 'https://blog.fivk.cn/feed/',
-    liveUrl: '/rss-feed',
+    liveUrl: '',
     ariaLabel: '订阅 Fivk Blog 的 RSS',
   } satisfies RssLink,
 

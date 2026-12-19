@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// 本地开发与预览时把 /rss-feed 代理到博客 RSS，模拟线上 Nginx 的同源反向代理。
+// 仅当 site.ts 里 rss.liveUrl 设为 '/rss-feed' 时才会用到下面的本地代理，
+// 用于在开发/预览时模拟线上 Nginx 的同源反向代理；默认留空时不发起任何请求。
 const rssProxy = {
   '/rss-feed': {
     target: 'https://blog.fivk.cn',
