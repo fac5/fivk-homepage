@@ -9,13 +9,11 @@ export function SiteLinks() {
 
   return (
     <section className="sites reveal" style={{ animationDelay: '160ms' }} aria-labelledby="sites-title">
-      <div className="sites__header">
-        <h2 id="sites-title" className="section-label">
-          <span className="section-label__index">{sections.places.index}</span>
-          <span className="section-label__line" aria-hidden="true" />
-          <span>{sections.places.title}</span>
+      <div className="section-heading">
+        <h2 id="sites-title" className="section-heading__title">
+          <span className="section-heading__mark" aria-hidden="true" />
+          {sections.sites}
         </h2>
-        <p className="sites__meta">{sections.places.meta}</p>
       </div>
 
       <ul className="site-list">

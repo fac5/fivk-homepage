@@ -1,8 +1,8 @@
 import { siteConfig } from '../config/site';
 
 /**
- * 顶部区域：左侧是“Fivk.”和很小的 PERSONAL HOMEPAGE，
- * 右侧只放一个页码式的“01 / HOME”，保持像一张数字名片。
+ * 顶部区域：Fivk. 和很小的 PERSONAL HOMEPAGE 辅助文字，
+ * 保持像一张简洁的数字名片。
  */
 export function Header() {
   const { profile, meta } = siteConfig;
@@ -20,11 +20,6 @@ export function Header() {
           <span className="site-header__divider" aria-hidden="true" />
           <p className="site-header__label">{meta.headerLabel}</p>
         </div>
-
-        <p className="site-header__page" aria-hidden="true">
-          <span className="site-header__signal" />
-          {meta.pageHint}
-        </p>
       </div>
     </header>
   );

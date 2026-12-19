@@ -11,11 +11,12 @@ export function Profile() {
 
   return (
     <section className="profile reveal" style={{ animationDelay: '90ms' }} aria-labelledby="profile-name">
-      <p className="section-label">
-        <span className="section-label__index">{sections.about.index}</span>
-        <span className="section-label__line" aria-hidden="true" />
-        <span>{sections.about.title}</span>
-      </p>
+      <div className="section-heading">
+        <p className="section-heading__title">
+          <span className="section-heading__mark" aria-hidden="true" />
+          {sections.about}
+        </p>
+      </div>
 
       <div className="profile__head">
         <div className="avatar">

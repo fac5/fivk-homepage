@@ -24,7 +24,7 @@ export function LatestPosts() {
       <div className="section-heading">
         <h2 id="posts-title" className="section-heading__title">
           <span className="section-heading__mark" aria-hidden="true" />
-          {sections.posts.title}
+          {sections.posts}
         </h2>
 
         <a

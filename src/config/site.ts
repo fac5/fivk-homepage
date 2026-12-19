@@ -19,10 +19,6 @@ export interface RssLink {
 export interface SiteEntry {
   /** 唯一标识，同时用于样式钩子 */
   id: string;
-  /** 等宽编号 */
-  index: string;
-  /** 英文类别标签 */
-  kind: string;
   /** 网站名称 */
   name: string;
   /** 一句话简介 */
@@ -45,7 +41,6 @@ export const siteConfig = {
     title: 'Fivk | Personal Homepage',
     canonicalUrl: 'https://fivk.cn/',
     headerLabel: 'PERSONAL HOMEPAGE',
-    pageHint: '01 / HOME',
   },
 
   profile: {
@@ -61,19 +56,11 @@ export const siteConfig = {
     motto: 'STAY CURIOUS. KEEP CREATING.',
   },
 
+  /** 三个内容区块的中文小标题 */
   sections: {
-    about: {
-      index: '01',
-      title: 'ABOUT',
-    },
-    places: {
-      index: '02',
-      title: 'PLACES',
-      meta: '3 ENTRIES',
-    },
-    posts: {
-      title: '最近文章',
-    },
+    about: '关于我',
+    sites: '我的网站',
+    posts: '最近文章',
   },
 
   /** 最新文章区域右上角的 RSS 订阅链接（文章内容由构建脚本从该地址抓取） */
@@ -86,8 +73,6 @@ export const siteConfig = {
   sites: [
     {
       id: 'blog',
-      index: '01',
-      kind: 'BLOG',
       name: 'Fivk Blog',
       description: '记录技术、生活与日常思考。',
       url: 'https://blog.fivk.cn/',
@@ -95,8 +80,6 @@ export const siteConfig = {
     },
     {
       id: 'gallery',
-      index: '02',
-      kind: 'GALLERY',
       name: 'Fivk Gallery',
       description: '记录生活、旅行与值得保存的瞬间。',
       url: 'https://photo.fivk.cn/',
@@ -104,8 +87,6 @@ export const siteConfig = {
     },
     {
       id: 'openlist',
-      index: '03',
-      kind: 'OPENLIST',
       name: 'Fivk OpenList',
       description: '个人文件与数字资源空间。',
       url: 'https://open.fivk.cn/',

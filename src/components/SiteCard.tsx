@@ -27,14 +27,6 @@ export function SiteCard({ site }: SiteCardProps) {
       </span>
 
       <div className="site-card__body">
-        <p className="site-card__meta">
-          <span className="site-card__index">{site.index}</span>
-          <span className="site-card__slash" aria-hidden="true">
-            /
-          </span>
-          <span className="site-card__kind">{site.kind}</span>
-        </p>
-
         <h3 className="site-card__name">
           <a
             className="site-card__link"
