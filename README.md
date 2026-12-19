@@ -5,7 +5,7 @@
 这是 Fivk 的个人主页源码。它是一个**单页、轻量、深色极简**的个人数字名片，用来简单介绍自己，展示最新文章，并提供个人博客、相册和文件空间的访问入口。
 
 - 线上地址：<https://fivk.cn/>
-- 当前版本：**v1.2.0**
+- 当前版本：**v1.2.1**
 - 页面预览：在项目目录执行 `npm run dev` 或 `npm run preview` 后在浏览器打开终端显示的地址
 
 ---
@@ -45,7 +45,7 @@
 | 小节标题 | 强调色短竖线 + 中文小标题（关于我 / 我的网站 / 最近文章），**不使用任何数字序号标注** |
 | 交互 | 轻微淡入、卡片悬停上移 2px、图标反色、文章行标题变强调色、箭头轻移；完整支持 `prefers-reduced-motion` |
 
-> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。v1.1.1 将网站标题统一改为中文“Fivk 的个人主页”。v1.2.0 新增 RSS 自动同步与安全部署能力，页面视觉保持不变。
+> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。v1.1.1 将网站标题统一改为中文“Fivk 的个人主页”。v1.2.0 新增 RSS 自动同步与安全部署能力，页面视觉保持不变。v1.2.1 将默认同步频率调整为每天凌晨 04:30 执行一次。
 
 ---
 
@@ -89,7 +89,7 @@ fivk-homepage/
 │   └── sitemap.xml          # 站点地图
 ├── deploy/
 │   ├── fivk-sync.service      # systemd 服务：执行一次自动同步
-│   ├── fivk-sync.timer        # systemd 定时器：每 15 分钟检查一次
+│   ├── fivk-sync.timer        # systemd 定时器：每天 04:30 检查一次
 │   └── fivk-sync.env.example  # 自动同步环境变量模板（复制到 /etc/fivk-sync.env）
 ├── scripts/
 │   ├── lib/
@@ -139,7 +139,7 @@ fivk-homepage/
 | `src/data/posts.json` | 由 `scripts/fetch-rss.mjs` 自动生成，记录 `source`、`updatedAt` 和 `items`（最新三篇）；请勿手动编辑 |
 | `scripts/auto-sync.mjs` | 自动同步入口：抓取 RSS → 变化检测 → 按需构建 → 部署 → 校验/回滚（`npm run sync`） |
 | `scripts/lib/deploy.mjs` | 部署目录保护、备份轮转、原子替换 `index.html`、本地与线上校验、失败回滚 |
-| `deploy/fivk-sync.*` | 服务器端 systemd 服务、每 15 分钟定时器与环境变量模板 |
+| `deploy/fivk-sync.*` | 服务器端 systemd 服务、每天 04:30 执行的定时器与环境变量模板 |
 | `.sync/`（运行时生成，已忽略） | 自动同步的锁、日志 `auto-sync.log` 与部署备份 `backups/`，不会提交到 Git |
 | `index.html` | 网站标题、SEO 描述、分享信息、favicon、sitemap 关联与 JSON-LD 都在这里配置 |
 | `public/` | 这里的文件会原样复制到 `dist/` 中 |
@@ -185,7 +185,7 @@ npm run preview
 
 打开终端显示的地址（默认 `http://localhost:4173/`），看到的效果与线上静态部署一致。构建完成后，`dist/` 中会包含 `index.html`（已含完整预渲染内容）、`assets/`、`favicon.svg`、`apple-touch-icon.png`、`og-image.jpg`、`robots.txt`、`sitemap.xml` 以及内部构建标记 `.fivk-homepage`。
 
-要把“抓取 → 判断变化 → 构建 → 部署”串成一次自动任务，使用 `npm run sync`；服务器上每 15 分钟自动执行的配置见第八节。
+要把“抓取 → 判断变化 → 构建 → 部署”串成一次自动任务，使用 `npm run sync`；服务器上每天凌晨 04:30 自动执行的配置见第八节。
 
 ### 4. RSS 抓取的环境变量
 
@@ -376,7 +376,7 @@ footer: {
 | `git switch develop` | 切换到已有分支 `develop` |
 | `git switch -c feature/new-feature` | 新建并切换到一个新分支 |
 | `git tag` | 查看所有版本标签 |
-| `git show v1.2.0` | 查看 v1.2.0 标签对应的提交信息 |
+| `git show v1.2.1` | 查看 v1.2.1 标签对应的提交信息 |
 
 ### 日常修改流程示例
 
@@ -394,17 +394,18 @@ git commit -m "feat: 更新个人介绍"
 git switch develop
 git merge --no-ff feature/update-profile -m "chore: 合并个人介绍更新"
 
-# 4. 测试无误后合并到 main，并打上新版本标签（例如 v1.2.1）
+# 4. 测试无误后合并到 main，并打上新版本标签（例如 v1.2.2）
 git switch main
-git merge --no-ff develop -m "chore: 发布 v1.2.1"
-git tag -a v1.2.1 -m "v1.2.1"
+git merge --no-ff develop -m "chore: 发布 v1.2.2"
+git tag -a v1.2.2 -m "v1.2.2"
 git switch develop
 git merge --ff-only main
 ```
 
 版本记录：
 
-- `v1.2.0`：新增 RSS 自动同步与安全部署（变化检测、并发锁、备份轮转、校验失败回滚、systemd 每 15 分钟定时器）。
+- `v1.2.1`：默认自动同步频率改为每天一次（服务器时间 04:30）；补充手动部署与自动同步的衔接说明，修正上传命令以包含 `.fivk-homepage` 隐藏标记。
+- `v1.2.0`：新增 RSS 自动同步与安全部署（变化检测、并发锁、备份轮转、校验失败回滚、systemd 定时器）。
 - `v1.1.1`：网站标题改为中文“Fivk 的个人主页”，同步更新分享标题与结构化数据。
 - `v1.1.0`：首页展示最新三篇文章、移除数字序号标注、完善 SEO 与预渲染、备案信息改为标准格式。
 - `v1.0.0`：首个正式版本（基础个人主页、三个网站入口、RSS 胶囊按钮、版权与备案）。
@@ -417,7 +418,9 @@ git merge --ff-only main
 
 本项目构建后是一组纯静态文件（HTML、CSS、JS、字体、图片、`robots.txt`、`sitemap.xml`），任何静态 Web 服务器都可以托管。下面以 Ubuntu / Debian 系统的 Nginx 为例，说明在 **https://fivk.cn/** 首次部署的完整流程。
 
-> 部署分两步：先按本节完成首次上线；上线后建议继续按第八节配置每 15 分钟自动同步，之后博客发布新文章就不需要再手动构建和上传。以下命令仅为操作说明，请在你确认要上线时再登录服务器执行。修改已有服务器前，务必先备份原网站文件与 Nginx 配置。
+> 部署分两步：先按本节完成首次上线；上线后建议继续按第八节配置每天 04:30 的自动同步，之后博客发布新文章就不需要再手动构建和上传。以下命令仅为操作说明，请在你确认要上线时再登录服务器执行。修改已有服务器前，务必先备份原网站文件与 Nginx 配置。
+>
+> **手动打包部署与自动同步的关系**：`npm run build` 本身会抓取一次最新 RSS，所以上传后页面立刻是当时最新的文章；但后续新文章不会自动更新，除非服务器已启用第八节的 `fivk-sync.timer`。自动同步一旦启用，手动上传和每日自动同步可以共存：文章签名一致时自动跳过，不会重复部署。
 
 ### 第 1 步：在本地执行生产构建
 
@@ -451,10 +454,11 @@ dist/
 
 ### 第 2 步：上传 `dist` 目录到服务器
 
-在本地把构建产物上传到服务器的临时目录（把 `user` 和 `你的服务器IP` 换成实际值）：
+在本地把构建产物上传到服务器的临时目录（把 `user` 和 `你的服务器IP` 换成实际值）。注意用 `./dist/.` 连同隐藏文件 `.fivk-homepage` 一起上传；不要写成 `./dist/*`，`*` 不会包含隐藏文件，缺少标记会导致首次启用自动同步时被安全保护拒绝：
 
 ```bash
-scp -r ./dist/* user@你的服务器IP:/tmp/fivk-dist/
+ssh user@你的服务器IP "rm -rf /tmp/fivk-dist && mkdir -p /tmp/fivk-dist"
+scp -r ./dist/. user@你的服务器IP:/tmp/fivk-dist/
 ```
 
 登录服务器，把文件复制到网站目录：
@@ -575,9 +579,10 @@ sudo systemctl status nginx
 以后每次修改完内容并执行 `npm run build` 后，重复“上传 + 替换文件”即可，不需要重启 Nginx。**如果已按第八节启用自动同步，博客发文后线上会自动构建和部署，不需要再执行本节的手动上传**；手动方式适合首次上线、修改页面或紧急发布：
 
 ```bash
-# 本地：重新构建并上传（构建时会自动刷新 RSS 最新文章）
+# 本地：重新构建并上传（构建时会自动刷新 RSS 最新文章；带隐藏文件 .fivk-homepage）
 npm run build
-scp -r ./dist/* user@你的服务器IP:/tmp/fivk-dist/
+ssh user@你的服务器IP "rm -rf /tmp/fivk-dist && mkdir -p /tmp/fivk-dist"
+scp -r ./dist/. user@你的服务器IP:/tmp/fivk-dist/
 
 # 服务器：先备份旧版本，再替换文件
 ssh user@你的服务器IP
@@ -602,7 +607,7 @@ sudo chown -R www-data:www-data /var/www/fivk.cn
 
 ### 1. 工作流程
 
-`systemd 定时器（每 15 分钟） → scripts/auto-sync.mjs`
+`systemd 定时器（每天 04:30 执行一次） → scripts/auto-sync.mjs`
 
 1. **抓取**：请求 RSS（15 秒超时），按发布时间倒序取最新三篇。
 2. **变化检测**：对三篇文章（标题、链接、日期、发布时间）计算短签名，分别与 `src/data/posts.json`、`dist/.fivk-homepage`、部署目录中的 `.fivk-homepage` 对比。全部一致 → 直接结束，不构建、不部署。
@@ -610,6 +615,8 @@ sudo chown -R www-data:www-data /var/www/fivk.cn
 4. **安全部署**（配置了 `AUTO_SYNC_DEPLOY_DIR` 时）：备份当前站点 → 新资源先写入、`index.html` 最后替换 → 清理旧版本遗留文件（保留 `.well-known/`）→ 本地校验 + 可选线上 HTTP 校验。
 5. **失败回滚**：构建失败不部署；部署或线上校验失败时自动用本次备份恢复上一版本；首次部署校验失败会清理未完成的文件。
 6. **日志与状态**：写入 `.sync/auto-sync.log`（超过 1 MB 自动轮转）；部署备份在 `.sync/backups/`（默认保留最近 5 个）；二者都在 `.gitignore` 中，不会提交到 Git。
+
+**手动打包部署后会自动同步吗？** 只执行 `npm run build` 并上传，只能完成当次更新；要持续自动同步，需要在服务器按本节第 4 步安装项目、配置 `/etc/fivk-sync.env` 并启用 `fivk-sync.timer`。上传时请包含隐藏文件 `.fivk-homepage`（第七节已改为 `scp -r ./dist/.`），自动同步会识别站点已是最新；如果手动上传时漏掉了该标记，首次启用需要按“首次接管”执行一次 `AUTO_SYNC_DEPLOY_INIT=1`。同步时间默认为服务器本地时间每天 04:30；如需调整，修改 `/etc/systemd/system/fivk-sync.timer` 中的 `OnCalendar`，再执行 `sudo systemctl daemon-reload && sudo systemctl restart fivk-sync.timer`，可用 `timedatectl` 查看服务器时区。
 
 为什么不在浏览器里实时请求 RSS：访客端会受跨域与网络波动影响，拖慢首屏，也不利于 SEO；服务端定时构建 + 静态预渲染更轻、更稳，也能被搜索引擎直接抓取。
 
@@ -695,7 +702,7 @@ sudo -u fivk-sync env \
   /usr/bin/node /opt/fivk-homepage/scripts/auto-sync.mjs
 ```
 
-看到“同步完成：最新文章已上线”即成功。之后启用每 15 分钟自动检查：
+看到“同步完成：最新文章已上线”即成功。之后启用每天 04:30 自动检查：
 
 ```bash
 sudo systemctl enable --now fivk-sync.timer
@@ -711,8 +718,11 @@ systemctl list-timers fivk-sync.timer --no-pager
 systemctl status fivk-sync.service --no-pager
 sudo journalctl -u fivk-sync.service -n 80 --no-pager
 
-# 查看下次触发时间（每小时的 0、15、30、45 分）
+# 查看下次触发时间（默认每天 04:30，服务器本地时区）
 systemctl list-timers fivk-sync.timer --no-pager
+
+# 如需改时间：编辑 /etc/systemd/system/fivk-sync.timer 里的 OnCalendar，然后执行
+# sudo systemctl daemon-reload && sudo systemctl restart fivk-sync.timer
 
 # 立即手动触发一次自动同步
 sudo systemctl start fivk-sync.service
@@ -732,7 +742,7 @@ ls -lt /opt/fivk-homepage/.sync/backups
 - **不丢证书目录**：清理旧文件时保留 `.well-known/`（ACME 证书验证用）。
 - **可追踪**：每次运行的开始、变化、构建、部署、校验与失败原因都会输出到终端并写入 `.sync/auto-sync.log`。
 
-启用后，博客发布新文章最迟约 15 分钟（加少量构建时间）内会自动出现在首页。如果站点前有 CDN，请让首页不缓存或自动刷新；否则部署后校验可能读到 CDN 旧页面并触发回滚。
+启用后，服务器每天凌晨 04:30 会自动检查并同步一次：当天发布的新文章默认在次日凌晨更新；如果希望立刻更新，可执行 `sudo systemctl start fivk-sync.service`（只有文章变化时才会构建部署）。`Persistent=true` 表示如果 04:30 时服务器关机，下次开机后会补跑一次。如果站点前有 CDN，请让首页不缓存或自动刷新，否则部署后校验可能读到 CDN 旧页面并触发回滚。
 
 ---
 
@@ -809,7 +819,7 @@ ls -lt /opt/fivk-homepage/.sync/backups
 - 自动化交互与 SEO 检查 **24/24 通过**：整卡点击、三篇文章各自跳转、RSS 链接独立跳转、两个备案链接、悬停反馈、Tab 聚焦顺序、头像失败占位、动态版权年份、减少动效偏好、禁用 JavaScript 时内容完整、JSON-LD 与静态资源等。
 - RSS 脚本检查：原始条目未按时间排序时仍正确取最新三篇；抓取失败时沿用上次数据且不中断构建；文章无变化时不改写 `posts.json`。
 - 自动同步端到端检查 **12/12 通过**（本地模拟 RSS 源 + 临时部署目录 + 本地 HTTP 站点）：首次部署、无变化跳过、非空目录保护、显式接管与旧数据备份、强制同步与备份轮转、线上校验失败自动回滚、恢复后直接补部署、并发锁跳过、RSS 失败不改站点、首次校验失败清理半成品。
-- 服务器 systemd 服务与定时器配置位于 `deploy/`；其实际启用需要在服务器上按第八节执行一次（本机开发环境未登录线上服务器）。
+- 服务器 systemd 服务与定时器配置位于 `deploy/`，定时器默认每天 04:30（服务器本地时区）执行一次；其实际启用需要在服务器上按第八节执行一次（本机开发环境未登录线上服务器）。
 
 ---
 
@@ -831,7 +841,7 @@ npm install --registry=https://registry.npmmirror.com
 
 **已按第八节启用自动同步（服务器定时任务）：**
 
-- 博客发布新文章后，最迟约 15 分钟（加少量构建时间）会自动更新，不需要手动操作。
+- 博客发布新文章后，每天凌晨 04:30 的定时任务会自动更新（当天发布的文章默认次日凌晨同步），不需要手动操作；想立即更新时执行 `sudo systemctl start fivk-sync.service`。
 - 立即检查/触发：`sudo systemctl start fivk-sync.service`，然后看 `sudo journalctl -u fivk-sync.service -n 80 --no-pager` 或 `/opt/fivk-homepage/.sync/auto-sync.log`。
 - 日志里如果出现 `RSS 抓取失败`、`构建失败` 或 `线上地址 ... 校验失败`：抓取/构建失败时线上保持旧版本；线上校验失败会自动回滚到上一版本，排查 RSS、网络、CDN 缓存后下次定时任务或手动触发会重试。
 - 文章只取发布时间最新的三篇，RSS 源的原始顺序不会被直接采用。
@@ -876,7 +886,8 @@ npm install --registry=https://registry.npmmirror.com
 
 版本号遵循语义化版本（Semantic Versioning），完整更新内容见 [CHANGELOG.md](./CHANGELOG.md)。
 
-- `v1.2.0`：新增 RSS 自动同步与安全部署方案（按需构建、并发锁、目标保护、备份轮转、校验失败自动回滚、systemd 每 15 分钟定时任务）。
+- `v1.2.1`：默认自动同步频率改为每天一次（服务器时间凌晨 04:30）；补充手动打包部署与自动同步的衔接说明；上传命令改为包含隐藏文件 `.fivk-homepage`。
+- `v1.2.0`：新增 RSS 自动同步与安全部署方案（按需构建、并发锁、目标保护、备份轮转、校验失败自动回滚、systemd 定时任务，初始频率为每 15 分钟）。
 - `v1.1.1`：网站标题改为中文“Fivk 的个人主页”。
 - `v1.1.0`：首页展示 RSS 最新三篇文章、移除数字序号标注、完善 SEO（预渲染、结构化数据、分享封面、站点地图）与标准格式备案信息。
 - `v1.0.0`：首个正式版本，包含完整个人主页、三个网站入口、RSS 订阅入口、版权与备案信息、响应式适配及文档。

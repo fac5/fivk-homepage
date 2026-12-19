@@ -1,13 +1,13 @@
 [Unit]
-Description=Check Fivk Blog RSS every 15 minutes
+Description=Run Fivk homepage RSS sync once a day at 04:30
 Documentation=https://fivk.cn/
 
 [Timer]
-# 每小时的 0、15、30、45 分执行一次
-OnCalendar=*:0/15
+# 每天凌晨 04:30 执行一次（服务器本地时区，可用 timedatectl 查看）
+OnCalendar=*-*-* 04:30:00
 Persistent=true
 AccuracySec=1min
-RandomizedDelaySec=20
+RandomizedDelaySec=30
 Unit=fivk-sync.service
 
 [Install]
