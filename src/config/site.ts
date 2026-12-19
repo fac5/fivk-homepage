@@ -10,8 +10,10 @@ export type SiteIconName = 'notebook-pen' | 'images' | 'folder';
 export interface RssLink {
   /** 页面上显示的文字 */
   label: string;
-  /** RSS 订阅地址 */
+  /** RSS 订阅地址（用于访客点击订阅与构建时抓取） */
   url: string;
+  /** 浏览器每次访问时实时读取的同源代理路径（Nginx location 与此保持一致） */
+  liveUrl: string;
   /** 读屏软件朗读的说明 */
   ariaLabel: string;
 }
@@ -63,10 +65,15 @@ export const siteConfig = {
     posts: '最近文章',
   },
 
-  /** 最新文章区域右上角的 RSS 订阅链接（文章内容由构建脚本从该地址抓取） */
+  /**
+   * RSS 订阅与实时读取配置：
+   * - url：访客点击订阅、构建脚本抓取快照使用的真实 RSS 地址；
+   * - liveUrl：前端每次访问时请求的同源地址，由 Nginx 反向代理到上面的 url（默认 /rss-feed）。
+   */
   rss: {
     label: 'RSS',
     url: 'https://blog.fivk.cn/feed/',
+    liveUrl: '/rss-feed',
     ariaLabel: '订阅 Fivk Blog 的 RSS',
   } satisfies RssLink,
 
