@@ -2,6 +2,43 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.3.0] - 2026-12-19
+
+首页改为**每次访问实时读取 RSS**，不再需要任何定时任务；构建时预渲染的三篇文章继续作为首屏、SEO 与读取失败时的兜底。
+
+### 新增
+
+- `src/lib/liveRss.ts`：浏览器端请求同源 `/rss-feed`，用 `DOMParser` 解析 RSS，按 `pubDate` 倒序取最新三篇；6 秒超时、`cache: 'no-store'`、忽略非 http(s) 与无日期条目，失败安静抛错由组件兜底。
+- `LatestPosts.tsx` 实时更新：首屏继续渲染构建快照；挂载后读取实时 RSS，与当前列表有差异才原地更新日期、标题与链接，相同则不重渲染；代理未配置、返回 HTML、503、超时或解析失败时保留预渲染快照，不出现空白、水合警告或控制台跨域错误。
+- `deploy/nginx-rss-proxy.conf`：同源反向代理片段 `location = /rss-feed` → `https://blog.fivk.cn/feed/`，仅允许 GET/HEAD，设置 SNI、Host 与 `Cache-Control: no-store`；宝塔等已有站点粘贴一次即可。
+- `vite.config.ts` 增加 `server.proxy` 与 `preview.proxy`，本地开发/预览时同样把 `/rss-feed` 转发到博客 RSS，即时可验证实时读取。
+- `src/config/site.ts` 的 `rss.liveUrl`（默认 `/rss-feed`），与 Nginx `location`、Vite 代理键保持一致。
+
+### 变更
+
+- 默认同步方式由“构建时快照 + 可选定时任务”改为“每次访问实时读取 + 预渲染兜底”；日常博客发文无需重新构建、无需上传、无需定时任务。
+- 推荐 Nginx 配置（README 第七节）加入 `/rss-feed` 反向代理；新增宝塔面板一次性粘贴位置与 `curl -I https://fivk.cn/rss-feed` 验证方法。
+- `npm run sync`、`deploy/fivk-sync.*` 与 systemd 定时任务保留为**可选**能力，仅在希望搜索引擎/禁用 JS 环境的预渲染快照也每天更新时使用；频率仍为每天 04:30。
+- 更新 README：新增“八、RSS 实时读取与同步方案”（工作流程、Nginx 配置、为何不直连 RSS、兼容兜底、可选定时快照、宝塔步骤与 FAQ）。
+- 版本号更新为 `1.3.0`。
+
+### 设计说明
+
+- 不采用浏览器直连 `https://blog.fivk.cn/feed/`：博客未返回 `Access-Control-Allow-Origin`，会被 CORS 拦截并在控制台报错。改用 fivk.cn 自身 Nginx 的 `/rss-feed` 同源代理，无需修改博客站点，也不暴露跨域头。
+- 不采用第三方 RSS 转 JSON 服务：实测响应可达 3–6 秒，存在限流与长期可用性风险，且会把站点可用性交给外部服务。
+
+### 验证
+
+- `npm run typecheck`、`npm run build` 通过。
+- 实时读取端到端检查 **7/7 通过**：真实同源代理下浏览器只请求 `fivk.cn/rss-feed`（请求体为 `application/rss+xml`），三篇文章保持最新；模拟博客新文章时首屏先展示预渲染快照，随后无需重建即更新为模拟新文章（`2026.12.19`）；代理返回首页 HTML 或 503 时保留预渲染三篇；全程无控制台错误、水合警告或页面脚本异常；Nginx 片段、Vite 代理与 `rss.liveUrl` 路径一致。
+- 页面回归：13 种视口 0 失败；交互与 SEO 检查 24/24 通过。
+- 可选自动同步 12 项端到端测试仍通过。
+- 说明：线上 Nginx 尚未修改；需要将 `deploy/nginx-rss-proxy.conf` 的 `location` 粘贴到 fivk.cn 站点配置一次才会在生产生效，本机开发环境未登录线上服务器。
+
+### 文档
+
+- 更新 `README.md` 的目录结构、本地开发、个人信息配置（`rss.liveUrl`）、Nginx 部署配置、实时读取方案、性能与验证说明、FAQ 与版本记录。
+
 ## [1.2.1] - 2026-12-19
 
 按使用反馈将默认自动同步频率调整为每天一次，并明确手动打包部署与自动同步的衔接。
@@ -179,6 +216,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.3.0]: https://fivk.cn/
 [1.2.1]: https://fivk.cn/
 [1.2.0]: https://fivk.cn/
 [1.1.1]: https://fivk.cn/
