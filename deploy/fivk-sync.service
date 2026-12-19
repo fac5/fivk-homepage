@@ -1,0 +1,18 @@
+[Unit]
+Description=Fivk homepage RSS auto sync
+Documentation=https://fivk.cn/
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=fivk-sync
+Group=www-data
+WorkingDirectory=/opt/fivk-homepage
+EnvironmentFile=/etc/fivk-sync.env
+# 如果 `command -v node` 不是 /usr/bin/node，请改成实际路径
+ExecStart=/usr/bin/node /opt/fivk-homepage/scripts/auto-sync.mjs
+RuntimeMaxSec=180
+TimeoutStartSec=200
+Nice=10
+SyslogIdentifier=fivk-sync

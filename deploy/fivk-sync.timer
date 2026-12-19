@@ -1,0 +1,14 @@
+[Unit]
+Description=Check Fivk Blog RSS every 15 minutes
+Documentation=https://fivk.cn/
+
+[Timer]
+# 每小时的 0、15、30、45 分执行一次
+OnCalendar=*:0/15
+Persistent=true
+AccuracySec=1min
+RandomizedDelaySec=20
+Unit=fivk-sync.service
+
+[Install]
+WantedBy=timers.target
