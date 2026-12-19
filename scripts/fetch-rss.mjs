@@ -149,10 +149,22 @@ try {
     throw new Error('订阅源中没有可解析的文章条目');
   }
 
-  await writeData({ source: FEED_URL, updatedAt: now, items });
-  console.log(`[rss] 已更新 ${items.length} 篇文章：`);
+  const nextData = { source: FEED_URL, updatedAt: now, items };
+  const unchanged =
+    previous !== null &&
+    previous.source === FEED_URL &&
+    JSON.stringify(previous.items) === JSON.stringify(items);
+
+  console.log(`[rss] 当前最新 ${items.length} 篇文章：`);
   for (const item of items) {
     console.log(`  - ${item.date}  ${item.title}`);
+  }
+
+  if (unchanged) {
+    console.log('[rss] 文章列表没有变化，保持现有 src/data/posts.json 不变');
+  } else {
+    await writeData(nextData);
+    console.log('[rss] 已写入 src/data/posts.json');
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
