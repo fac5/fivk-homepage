@@ -1,3 +1,4 @@
+import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Profile } from './components/Profile';
 import { SiteLinks } from './components/SiteLinks';
@@ -15,6 +16,8 @@ function App() {
           </div>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
