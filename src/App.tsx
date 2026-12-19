@@ -4,7 +4,12 @@ import { LatestPosts } from './components/LatestPosts';
 import { Profile } from './components/Profile';
 import { SiteLinks } from './components/SiteLinks';
 
-function App() {
+interface AppProps {
+  /** 预渲染时的构建年份，用于让服务端与客户端首次渲染保持一致 */
+  initialYear?: number;
+}
+
+function App({ initialYear }: AppProps = {}) {
   return (
     <div className="page">
       <Header />
@@ -20,7 +25,7 @@ function App() {
         </div>
       </main>
 
-      <Footer />
+      <Footer initialYear={initialYear} />
     </div>
   );
 }
