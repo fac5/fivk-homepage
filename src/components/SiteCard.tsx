@@ -1,4 +1,4 @@
-import { ArrowUpRight, Folder, Images, NotebookPen } from 'lucide-react';
+import { ArrowUpRight, Folder, Images, NotebookPen, Rss } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { SiteEntry, SiteIconName } from '../config/site';
 
@@ -36,16 +36,32 @@ export function SiteCard({ site }: SiteCardProps) {
           <span className="site-card__kind">{site.kind}</span>
         </p>
 
-        <h3 className="site-card__name">
-          <a
-            className="site-card__link"
-            href={site.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {site.name}
-          </a>
-        </h3>
+        <div className="site-card__title">
+          <h3 className="site-card__name">
+            <a
+              className="site-card__link"
+              href={site.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {site.name}
+            </a>
+          </h3>
+
+          {site.rss ? (
+            <a
+              className="site-card__rss"
+              href={site.rss.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={site.rss.ariaLabel}
+              title={site.rss.ariaLabel}
+            >
+              <Rss size={11} strokeWidth={2.2} aria-hidden="true" />
+              <span>{site.rss.label}</span>
+            </a>
+          ) : null}
+        </div>
 
         <p className="site-card__description">{site.description}</p>
       </div>
