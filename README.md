@@ -5,7 +5,7 @@
 这是 Fivk 的个人主页源码。它是一个**单页、轻量、深色极简**的个人数字名片，用来简单介绍自己，展示最新文章，并提供个人博客、相册和文件空间的访问入口。
 
 - 线上地址：<https://fivk.cn/>
-- 当前版本：**v1.3.0**
+- 当前版本：**v1.3.1**
 - 页面预览：在项目目录执行 `npm run dev` 或 `npm run preview` 后在浏览器打开终端显示的地址
 
 ---
@@ -20,7 +20,7 @@
    - **Fivk Blog** → <https://blog.fivk.cn/>（记录技术、生活与日常思考）
    - **Fivk Gallery** → <https://photo.fivk.cn/>（记录生活、旅行与值得保存的瞬间）
    - **Fivk OpenList** → <https://open.fivk.cn/>（个人文件与数字资源空间）
-4. **最近文章**：展示 Fivk Blog RSS 中**按发布时间排序的最新三篇文章**。每行包含日期、文章标题和跳转箭头，整行可点击，点击后在新标签页打开博客原文。区块标题右侧保留一个低调的 `RSS` 文字链接，可直接打开订阅地址 <https://blog.fivk.cn/feed/>，它不是按钮，也不与文章点击冲突。**每次打开首页时，浏览器会通过同源代理 `/rss-feed` 实时读取 RSS 并更新文章；构建时预渲染的三篇作为首屏、SEO 与读取失败兜底，不需要定时任务。**详见第八节。
+4. **最近文章**：展示 Fivk Blog RSS 中**按发布时间排序的最新三篇文章**。每行包含日期、文章标题和跳转箭头，整行可点击，点击后在新标签页打开博客原文。区块标题右侧保留一个低调的 `RSS` 文字链接，可直接打开订阅地址 <https://blog.fivk.cn/feed/>，它不是按钮，也不与文章点击冲突。**默认采用纯静态方式：`npm run build` 会联网抓取最新三篇并预渲染进页面，构建后直接上传 `dist/` 即可，不需要配置 Nginx，也不需要定时任务。** 博客发布新文章后重新执行 `npm run build` 并上传一次就会更新；如果希望访客每次访问都自动读取最新 RSS，可按第八节开启可选的实时读取。
 5. **页脚**：版权信息 `Fivk. © 当前年份`（年份由 JavaScript 自动获取），以及标准格式的两个备案号：
    - `黔ICP备2022009864号-1` → <https://beian.miit.gov.cn/>
    - `贵公网安备 52262702000070号` → <https://beian.mps.gov.cn/#/query/webSearch?code=52262702000070>
@@ -45,7 +45,7 @@
 | 小节标题 | 强调色短竖线 + 中文小标题（关于我 / 我的网站 / 最近文章），**不使用任何数字序号标注** |
 | 交互 | 轻微淡入、卡片悬停上移 2px、图标反色、文章行标题变强调色、箭头轻移；完整支持 `prefers-reduced-motion` |
 
-> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。v1.1.1 将网站标题统一改为中文“Fivk 的个人主页”。v1.2.0 新增 RSS 自动同步与安全部署能力。v1.2.1 将可选定时任务调整为每天 04:30 一次。v1.3.0 改为首页每次访问实时读取同源 RSS 代理，不再需要任何定时任务。
+> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。v1.1.1 将网站标题统一改为中文“Fivk 的个人主页”。v1.2.0 新增 RSS 自动同步与安全部署能力。v1.2.1 将可选定时任务调整为每天 04:30 一次。v1.3.0 改为首页每次访问实时读取同源 RSS 代理。v1.3.1 将默认行为改回纯静态构建上传，实时读取改为可选开关，不再要求任何服务器配置。
 
 ---
 
@@ -73,7 +73,7 @@
 3. `vite build`：打包到 `dist/`。
 4. `node scripts/prerender.mjs`：把首页渲染成静态 HTML 写入 `dist/index.html`，并写入 `dist/.fivk-homepage` 构建标记（文章签名、构建时间与最新三篇）；浏览器加载后再由 React 接管（hydrate），交互保持正常。
 
-`npm run build` 生成的三篇文章快照负责首屏、SEO 与实时读取失败兜底。首页加载后，浏览器会实时请求同源地址 `/rss-feed`（Nginx 反向代理到博客 RSS）并更新最新三篇，因此日常发文**不需要重新构建**，也不需要定时任务；`npm run sync` 与 `deploy/` 下的 systemd 定时器仅作为可选的“快照刷新/定时部署”能力保留（见第八节）。
+`npm run build` 生成的三篇文章快照负责首屏、SEO 与正文展示。**默认是纯静态模式：构建完成后直接上传 `dist/` 即可，不需要 Nginx 配置，也不需要定时任务。** 博客发布新文章后，重新执行 `npm run build` 并上传 `dist/`，首页就会更新为最新三篇。如果希望访客每次打开页面都自动读取博客 RSS，可按第八节开启可选的实时读取（需要一次性配置 `/rss-feed` 反向代理）；`npm run sync` 与 `deploy/` 下的 systemd 定时器则是完全可选的自动刷新/部署能力。
 
 ---
 
@@ -88,7 +88,7 @@ fivk-homepage/
 │   ├── robots.txt           # 搜索引擎抓取规则，包含 Sitemap 地址
 │   └── sitemap.xml          # 站点地图
 ├── deploy/
-│   ├── nginx-rss-proxy.conf   # Nginx 同源代理片段（/rss-feed → 博客 RSS，实时读取必需）
+│   ├── nginx-rss-proxy.conf   # （可选）Nginx 同源代理片段，开启实时读取时才需要
 │   ├── fivk-sync.service      # （可选）systemd 服务：刷新构建快照并部署
 │   ├── fivk-sync.timer        # （可选）systemd 定时器：每天 04:30 执行一次
 │   └── fivk-sync.env.example  # （可选）定时任务环境变量模板（复制到 /etc/fivk-sync.env）
@@ -105,14 +105,14 @@ fivk-homepage/
 │   │   ├── Profile.tsx      # 个人介绍：头像、昵称、签名、简介、英文小字
 │   │   ├── SiteLinks.tsx    # “我的网站”区块与入口列表
 │   │   ├── SiteCard.tsx     # 单个网站入口卡片（整卡可点击）
-│   │   ├── LatestPosts.tsx  # “最近文章”：预渲染快照 + 每次访问实时读取 RSS 更新
+│   │   ├── LatestPosts.tsx  # “最近文章”：构建预渲染的三篇；可选实时读取更新
 │   │   └── Footer.tsx       # 动态版权年份、ICP 备案、公安备案
 │   ├── config/
 │   │   └── site.ts          # 所有重要个人信息与链接（以后主要改这里）
 │   ├── data/
 │   │   └── posts.json       # 最新三篇文章快照（由脚本自动生成，不要手改）
 │   ├── lib/
-│   │   └── liveRss.ts       # 浏览器端读取同源 /rss-feed、解析 XML、排序与比较
+│   │   └── liveRss.ts       # （可选）浏览器端读取 rss.liveUrl、解析 XML、排序与比较；默认不调用
 │   ├── styles/
 │   │   └── global.css       # 设计变量、全部组件样式与响应式规则
 │   ├── App.tsx              # 页面骨架：Header + 关于我 + 我的网站 + 最近文章 + Footer
@@ -123,7 +123,7 @@ fivk-homepage/
 ├── package.json             # 依赖与 npm 脚本
 ├── package-lock.json        # 依赖版本锁定文件（请保留）
 ├── tsconfig.json            # TypeScript 配置
-├── vite.config.ts           # Vite 配置（base: './'；dev/preview 代理 /rss-feed 到博客 RSS）
+├── vite.config.ts           # Vite 配置（base: './'；仅开启实时读取时使用 /rss-feed 本地代理）
 ├── .gitignore               # Git 忽略规则
 ├── CHANGELOG.md             # 版本更新记录
 └── README.md                # 本说明文档
@@ -134,10 +134,10 @@ fivk-homepage/
 | 文件 | 作用 |
 | --- | --- |
 | `src/config/site.ts` | **最常修改的文件**。头像、名称、签名、介绍、三个网站地址、RSS、小节标题、备案信息都在这里 |
-| `src/components/LatestPosts.tsx` | 首屏展示预渲染快照；加载后实时读取 `/rss-feed` 更新最新三篇，读取失败安静回退到快照 |
-| `src/lib/liveRss.ts` | 浏览器端请求同源代理、用 `DOMParser` 解析 RSS、按发布时间倒序取三篇（6 秒超时） |
-| `src/config/site.ts` 中的 `rss` | `url` 是订阅与构建抓取的博客 RSS；`liveUrl` 是前端实时读取的同源路径（默认 `/rss-feed`） |
-| `deploy/nginx-rss-proxy.conf` | 粘贴到 fivk.cn 站点 `server { }` 内的 Nginx 同源反向代理片段（`/rss-feed` → 博客 RSS） |
+| `src/components/LatestPosts.tsx` | 展示构建时预渲染的三篇；只有配置了 `rss.liveUrl` 才会在加载后读取更新，失败安静回退到快照 |
+| `src/lib/liveRss.ts` | （可选）浏览器端请求 `rss.liveUrl`、用 `DOMParser` 解析 RSS、按发布时间倒序取三篇（6 秒超时） |
+| `src/config/site.ts` 中的 `rss` | `url` 是订阅链接与构建抓取地址；`liveUrl` 是可选实时读取地址，默认留空（纯静态、页面不发额外请求） |
+| `deploy/nginx-rss-proxy.conf` | （可选）Nginx 同源反向代理片段（`/rss-feed` → 博客 RSS）；只有开启实时读取时才需要粘贴到站点 `server { }` |
 | `src/components/Profile.tsx` | 头像加载失败时显示首字母 `F` 占位；预渲染页面中也能正确检测加载失败 |
 | `src/components/SiteCard.tsx` | 卡片主链接通过 `::after` 铺满整张卡片，所以点击卡片任意位置都能进入对应网站 |
 | `src/components/Footer.tsx` | 版权年份由 JavaScript 自动获取；客户端挂载后会从构建年份更新为访问时的当前年份 |
@@ -145,7 +145,7 @@ fivk-homepage/
 | `src/data/posts.json` | 由 `scripts/fetch-rss.mjs` 自动生成，记录 `source`、`updatedAt` 和 `items`（最新三篇）；请勿手动编辑 |
 | `scripts/auto-sync.mjs` | （可选）自动同步入口：抓取 RSS → 变化检测 → 按需构建 → 部署 → 校验/回滚（`npm run sync`） |
 | `scripts/lib/deploy.mjs` | （可选）部署目录保护、备份轮转、原子替换 `index.html`、本地与线上校验、失败回滚 |
-| `deploy/fivk-sync.*` | （可选）服务器端 systemd 服务、每天 04:30 定时器与环境变量模板；不配置也不影响实时读取 |
+| `deploy/fivk-sync.*` | （可选）服务器端 systemd 服务、每天 04:30 定时器与环境变量模板；不配置也能正常构建上传 |
 | `.sync/`（运行时生成，已忽略） | 自动同步的锁、日志 `auto-sync.log` 与部署备份 `backups/`，不会提交到 Git |
 | `index.html` | 网站标题、SEO 描述、分享信息、favicon、sitemap 关联与 JSON-LD 都在这里配置 |
 | `public/` | 这里的文件会原样复制到 `dist/` 中 |
@@ -163,7 +163,7 @@ fivk-homepage/
 | `npm install` | 首次安装依赖；若已有 `package-lock.json`，推荐使用 `npm ci` 精确安装 |
 | `npm run dev` | 启动本地开发服务器（默认 `http://localhost:5173/`），保存代码后自动刷新 |
 | `npm run rss` | 手动刷新 RSS 最新三篇文章，写入 `src/data/posts.json` |
-| `npm run sync` | （可选）跑一次构建快照同步：抓取 RSS → 有变化才构建 → 如配置 `AUTO_SYNC_DEPLOY_DIR` 则安全部署并校验（日常实时读取不需要它） |
+| `npm run sync` | （可选）自动刷新并部署：抓取 RSS → 有变化才构建 → 如配置 `AUTO_SYNC_DEPLOY_DIR` 则安全部署并校验（日常只用 `npm run build` + 上传即可） |
 | `npm run build` | **抓取 RSS → 类型检查 → 生产构建 → 预渲染并写入构建标记**，产物在 `dist/` |
 | `npm run prerender` | 仅重新执行预渲染（需要已有 `dist/` 构建产物） |
 | `npm run preview` | 本地预览 `dist/` 构建结果（默认 `http://localhost:4173/`） |
@@ -176,7 +176,7 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` 与 `npm run preview` 都在 `vite.config.ts` 中为 `/rss-feed` 配置了代理，转发到 `https://blog.fivk.cn/feed/`，所以本地页面加载后也会像线上一样实时读取 RSS 并更新文章（代理不可用时自动使用 `src/data/posts.json` 快照）。如果只想更新构建快照文件，可另开终端执行：
+`npm run dev` 与 `npm run preview` 直接展示 `src/data/posts.json` 中的三篇文章快照。默认实时读取关闭，页面不会发起额外请求；构建（`npm run build`）或 `npm run rss` 时才会联网刷新快照。`vite.config.ts` 仍为 `/rss-feed` 保留了本地代理，只有把 `src/config/site.ts` 中的 `rss.liveUrl` 改为 `/rss-feed` 开启实时读取时才会用到。如果只想更新本地快照文件而不重新构建，可执行：
 
 ```bash
 npm run rss
@@ -191,7 +191,7 @@ npm run preview
 
 打开终端显示的地址（默认 `http://localhost:4173/`），看到的效果与线上静态部署一致。构建完成后，`dist/` 中会包含 `index.html`（已含完整预渲染内容）、`assets/`、`favicon.svg`、`apple-touch-icon.png`、`og-image.jpg`、`robots.txt`、`sitemap.xml` 以及内部构建标记 `.fivk-homepage`。
 
-首页加载后浏览器会通过本地 Vite 代理实时读取博客 RSS；不需要定时任务。如果要在服务器上可选地每天刷新构建快照并部署，见第八节后半部分。
+默认情况下，页面只显示构建时预渲染的三篇文章，不请求任何外部接口；构建完成后上传 `dist/` 就是完整可用的静态站点。如果以后想开启“访客访问时自动读取 RSS”或可选的定时刷新，见第八节。
 
 ### 4. RSS 抓取的环境变量
 
@@ -311,17 +311,17 @@ sections: {
 
 rss: {
   label: 'RSS',
-  url: 'https://blog.fivk.cn/feed/', // 订阅链接 + 构建快照抓取地址
-  liveUrl: '/rss-feed', // 浏览器每次访问实时读取的同源路径（与 Nginx location 一致）
+  url: 'https://blog.fivk.cn/feed/', // 订阅链接 + 构建时抓取地址
+  liveUrl: '', // 默认留空：纯静态，不发额外请求；填 '/rss-feed' 则开启可选的实时读取（见第八节）
   ariaLabel: '订阅 Fivk Blog 的 RSS',
 },
 ```
 
 “最近文章”里的三篇文章**不需要手动维护**：
 
-- 访客每次打开首页时，浏览器会请求 `rss.liveUrl`（默认 `/rss-feed`），由 Nginx 反向代理到 `rss.url` 的 RSS，取发布时间最新的三篇并更新列表；因此博客发文后无需重新构建。
-- 构建时（`npm run build`）仍会抓取一次 RSS 写入 `src/data/posts.json`，作为首屏、SEO 与读取失败时的兜底快照。
-- 如果更换了博客或 RSS 地址，请同时修改 `rss.url` 与 `deploy/nginx-rss-proxy.conf`（以及线上 Nginx 配置）中的 `proxy_pass` 目标；若改用其他代理路径，则同步修改 `rss.liveUrl`、Nginx `location` 与 `vite.config.ts` 的代理键。
+- **默认（`liveUrl` 留空）**：每次执行 `npm run build` 会抓取一次 RSS 写入 `src/data/posts.json` 并预渲染进页面。上传 `dist/` 后首页就是当时最新三篇；以后博客发新文章，重新执行 `npm run build` 并上传一次即可。
+- **可选实时读取**：把 `liveUrl` 改为 `'/rss-feed'`，并按第八节在 Nginx 添加一次同源反向代理。之后访客每次打开首页时，浏览器会请求该地址取最新三篇并更新列表，博客发文后不需要重新构建。
+- 如果更换了博客或 RSS 地址，请修改 `rss.url`；如果开启了实时读取，还要同时修改 `deploy/nginx-rss-proxy.conf`（以及线上 Nginx 配置）中的 `proxy_pass` 目标；若改用其他代理路径，则同步修改 `rss.liveUrl`、Nginx `location` 与 `vite.config.ts` 的代理键。
 
 ### 示例 4：修改备案信息
 
@@ -415,6 +415,7 @@ git merge --ff-only main
 
 版本记录：
 
+- `v1.3.1`：默认改回纯静态方式——`npm run build` 后直接上传 `dist/` 即可，不需要 Nginx 配置或定时任务；实时读取 RSS 改为 `rss.liveUrl` 可选项（默认留空、页面不发起额外请求）。
 - `v1.3.0`：首页每次访问通过同源 `/rss-feed` 代理实时读取 RSS 更新文章，不再需要定时任务；保留预渲染快照作首屏、SEO 与兜底。
 - `v1.2.1`：可选定时任务的默认频率改为每天一次（服务器时间 04:30）；补充手动部署说明与上传命令（包含隐藏标记）。
 - `v1.2.0`：新增 RSS 自动同步与安全部署（变化检测、并发锁、备份轮转、校验失败回滚、systemd 定时器）。
@@ -430,9 +431,9 @@ git merge --ff-only main
 
 本项目构建后是一组纯静态文件（HTML、CSS、JS、字体、图片、`robots.txt`、`sitemap.xml`），任何静态 Web 服务器都可以托管。下面以 Ubuntu / Debian 系统的 Nginx 为例，说明在 **https://fivk.cn/** 首次部署的完整流程。
 
-> 部署只需、也只要求做一次：构建上传 `dist/`，并在 Nginx 配置里带上 `/rss-feed` 同源代理。上线后首页每次访问都会实时读取博客 RSS，**不需要定时任务或重新构建**；只有修改页面代码、样式或文案时才需要重新构建上传。以下命令仅为操作说明，请在你确认要上线时再登录服务器执行。修改已有服务器前，务必先备份原网站文件与 Nginx 配置。
+> **最简部署只需两步：本地 `npm run build` → 把 `dist/` 上传到站点根目录。** 不需要配置任何 RSS 代理或定时任务，也不需要改 Nginx 配置；`npm run build` 已把当时最新三篇文章预渲染进页面。只有以后想开启“访客访问时自动读取 RSS”（第八节）时才需要额外配置。以下命令仅为操作说明，请在你确认要上线时再登录服务器执行；修改已有服务器前，务必先备份原网站文件与 Nginx 配置。
 >
-> **手动上传与实时读取的关系**：`npm run build` 会生成最新三篇的预渲染快照作为首屏、SEO 与兜底；访客打开页面后，前端会请求同源 `/rss-feed` 读取博客最新 RSS，有新文章就直接更新。上传时请包含隐藏文件 `.fivk-homepage`（用 `scp -r ./dist/.`），这不是实时读取的前提，但能让可选的定时快照任务识别站点版本。
+> **文章更新方式**：博客发布新文章后，重新在本地执行 `npm run build` 并再次上传 `dist/`，首页“最近文章”就会更新（SEO 与禁用 JS 环境同步更新）。上传时使用 `scp -r ./dist/.`，可连同隐藏文件 `.fivk-homepage` 一起上传。
 
 ### 第 1 步：在本地执行生产构建
 
@@ -466,7 +467,7 @@ dist/
 
 ### 第 2 步：上传 `dist` 目录到服务器
 
-在本地把构建产物上传到服务器的临时目录（把 `user` 和 `你的服务器IP` 换成实际值）。注意用 `./dist/.` 连同隐藏文件 `.fivk-homepage` 一起上传；不要写成 `./dist/*`，`*` 不会包含隐藏文件，缺少标记会导致首次启用自动同步时被安全保护拒绝：
+在本地把构建产物上传到服务器的临时目录（把 `user` 和 `你的服务器IP` 换成实际值）。推荐用 `./dist/.`，这样会连同隐藏文件 `.fivk-homepage` 一起上传（`./dist/*` 不包含隐藏文件；该标记只供可选的自动同步脚本识别版本，普通静态部署漏掉也不影响页面）：
 
 ```bash
 ssh user@你的服务器IP "rm -rf /tmp/fivk-dist && mkdir -p /tmp/fivk-dist"
@@ -486,7 +487,9 @@ sudo rsync -a --delete /tmp/fivk-dist/ /var/www/fivk.cn/
 sudo chown -R www-data:www-data /var/www/fivk.cn
 ```
 
-### 第 3 步：配置 Nginx
+### 第 3 步：配置 Nginx（首次搭建站点时需要）
+
+> 如果站点已经能正常访问，**只需要上传 `dist/` 覆盖即可，不用改任何 Nginx 配置**；下面的完整配置供首次搭建参考。其中不包含 RSS 代理，默认纯静态部署不需要它。
 
 如果还没有安装 Nginx：
 
@@ -517,21 +520,6 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
-    # 首页实时读取博客 RSS 的同源反向代理（必须；路径与 src/config/site.ts 的 rss.liveUrl 一致）
-    location = /rss-feed {
-        if ($request_method !~ ^(GET|HEAD)$) {
-            return 405;
-        }
-
-        proxy_pass https://blog.fivk.cn/feed/;
-        proxy_ssl_server_name on;
-        proxy_set_header Host blog.fivk.cn;
-        proxy_set_header User-Agent "FivkHomepage/1.0 (+https://fivk.cn/)";
-        proxy_connect_timeout 5s;
-        proxy_read_timeout 10s;
-        add_header Cache-Control "no-store" always;
-    }
-
     # 带哈希的构建资源可以长期缓存
     location /assets/ {
         expires 1y;
@@ -556,7 +544,7 @@ server {
 }
 ```
 
-> **宝塔面板**：网站 → fivk.cn → 设置 → 配置文件，在 `server { ... }` 内粘贴 `deploy/nginx-rss-proxy.conf` 里的 `location = /rss-feed { ... }` 整段（或照抄上面的配置）并保存。只需做这一次，不需要添加计划任务。验证：`curl -I https://fivk.cn/rss-feed` 应返回 `200` 且 `Content-Type` 为 `application/rss+xml`。
+> **宝塔面板**：默认部署不需要改 Nginx 配置，也不需要计划任务——本地 `npm run build` 后把 `dist/` 里的文件上传覆盖到站点根目录（例如 `/www/wwwroot/fivk.cn`）即可。只有以后想开启“访问时实时读取 RSS”时，才需要按第八节把 `deploy/nginx-rss-proxy.conf` 的片段粘贴到 `server { ... }` 内，并同时把 `rss.liveUrl` 设为 `/rss-feed`。
 
 启用站点并检查配置：
 
@@ -605,7 +593,7 @@ sudo systemctl status nginx
 
 ### 第 5 步：后续更新网站
 
-以后修改页面代码、样式、文案或站点信息后，执行 `npm run build` 并重复“上传 + 替换文件”即可，不需要重启 Nginx。**博客日常发文不需要再构建上传**：首页每次打开都会实时读取 `/rss-feed`；如果以后配置了第八节的可选定时任务，快照也会每天自动刷新：
+以后修改页面代码、样式、文案，或者**博客发布了新文章**，在本地执行 `npm run build` 并重复“上传 + 替换文件”即可，不需要重启 Nginx。默认纯静态方式下，首页、SEO 快照都会一起更新：
 
 ```bash
 # 本地：重新构建并上传（构建时会自动刷新 RSS 最新文章；带隐藏文件 .fivk-homepage）
@@ -623,19 +611,26 @@ sudo chown -R www-data:www-data /var/www/fivk.cn
 说明：
 
 - `assets/` 下的文件名带内容哈希，可以放心使用长期缓存；`index.html` 已设为 `no-cache`，更新后访问即可拿到新版本。
-- 首页“最近文章”每次访问都会实时读取 `/rss-feed`，所以博客发文不用重新构建或上传；构建快照只影响首屏、SEO 与读取失败兜底。
-- 修改页面代码、样式或文案后自动快照任务不会主动重建（文章签名未变），请按上面的手动流程构建上传；如启用了可选定时任务，可临时在 `/etc/fivk-sync.env` 设 `AUTO_SYNC_FORCE=1` 并 `sudo systemctl start fivk-sync.service`，完成后改回 `0`。
+- 默认方式下，“最近文章”是构建时写入的静态内容；博客发文后重新 `npm run build` 并上传，即可同时更新访客看到的内容与搜索引擎收录内容。
+- 如启用了第八节的可选实时读取，访客打开页面会自动更新最新文章；但修改页面代码、样式或文案后仍需手动构建上传。若同时启用了可选定时快照任务，可临时在 `/etc/fivk-sync.env` 设 `AUTO_SYNC_FORCE=1` 并 `sudo systemctl start fivk-sync.service`，完成后改回 `0`。
 - 只有修改了 Nginx 配置时才需要执行 `sudo nginx -t && sudo systemctl reload nginx`。
-- 如果配置了 CDN，请确保 `/rss-feed` 不被缓存（代理响应已带 `Cache-Control: no-store`），并在更新静态资源后刷新首页及 `sitemap.xml` 缓存。
-- 线上验证实时读取是否生效：`curl -I https://fivk.cn/rss-feed` 应返回 `200` 且 `Content-Type: application/rss+xml`。
+- 如果配置了 CDN，更新静态资源后请刷新首页及 `sitemap.xml` 缓存；如果启用了实时读取，另请确认 `/rss-feed` 不被缓存（代理响应已带 `Cache-Control: no-store`）。
+- 如果启用了实时读取，可用 `curl -I https://fivk.cn/rss-feed` 验证，应返回 `200` 且 `Content-Type: application/rss+xml`。
 
 ---
 
-## 八、RSS 实时读取与同步方案
+## 八、RSS 实时读取与同步方案（全部可选）
 
-从 v1.3.0 起，首页默认采用**浏览器每次访问实时读取 RSS** 的方式：不需要定时任务，不需要把项目放到服务器上跑，也不依赖第三方代理。构建时预渲染的三篇文章继续作为首屏、SEO 与读取失败时的兜底。
+从 v1.3.1 起，默认是**纯静态模式**：`npm run build` 抓取一次 RSS 并把最新三篇文章预渲染进页面，直接上传 `dist/` 即可，**不需要配置 Nginx，也不需要定时任务**；博客发文后重新构建并上传一次就更新。
 
-### 1. 工作流程（免定时任务）
+本节是两种可选的增强能力，按需要选用，不启用也不影响正常使用：
+
+- **访问时实时读取**：访客每次打开首页时由浏览器读取最新 RSS，博客发文后无需重新构建（需要一次性配置 `/rss-feed` 反向代理）。
+- **后台自动快照**：定时把最新文章构建并部署，让首屏、SEO 与禁用 JS 环境也保持最新（需要服务器定时任务）。
+
+### 1. 可选实时读取的工作流程
+
+启用方式：把 `src/config/site.ts` 中的 `rss.liveUrl` 从默认的 `''` 改为 `'/rss-feed'`，重新构建上传，再按下面第 2 小节添加 Nginx 代理。
 
 ```text
 访客打开 https://fivk.cn/
@@ -656,14 +651,12 @@ sudo chown -R www-data:www-data /var/www/fivk.cn
 - 原始 RSS 的顺序不一定是时间顺序（前面可能有置顶的归档文章），前端与构建脚本都会按 `pubDate` 倒序排序后再取最新三篇。
 - 首屏不会空白：实时读取成功前、超时、网络异常、代理未配置返回首页 HTML 或 RSS 无法解析时，都继续显示预渲染的三篇文章。
 
-### 2. 一次性配置 `/rss-feed` 反向代理
+### 2. 开启实时读取（一次性配置）
 
-**新部署**：第七节推荐的 Nginx 配置已经包含 `/rss-feed` 代理，无需再改。
+默认部署无需做任何操作；想开启时做下面三步：
 
-**已有站点（含宝塔面板）**：只需要做一次，不用配置任何定时任务：
-
-1. 打开 `deploy/nginx-rss-proxy.conf`，复制里面的 `location = /rss-feed { ... }` 整段。
-2. 宝塔面板：网站 → fivk.cn → 设置 → 配置文件，把这段粘贴到 `server { ... }` 内，保存。
+1. 把 `src/config/site.ts` 中的 `rss.liveUrl` 改为 `'/rss-feed'`，然后本地执行 `npm run build` 并重新上传 `dist/`。
+2. 添加 Nginx 反向代理：打开 `deploy/nginx-rss-proxy.conf`，复制里面的 `location = /rss-feed { ... }` 整段；宝塔面板：网站 → fivk.cn → 设置 → 配置文件，把它粘贴到 `server { ... }` 内并保存（宝塔会自动重载 Nginx）。
 3. 验证：
 
    ```bash
@@ -691,22 +684,22 @@ location = /rss-feed {
 ```
 
 - 这个 location 只转发到固定的博客 RSS 地址，不接受外部 URL，不是开放代理，并且只允许 GET / HEAD。
-- 本地开发与预览不用改 Nginx：`vite.config.ts` 已为 `server.proxy` 和 `preview.proxy` 配置同样规则的代理。
-- 如果修改了 `src/config/site.ts` 里的 `rss.liveUrl`，Nginx 的 location 与 Vite 代理键也要一起改；如果博客 RSS 换了地址，同时修改 `rss.url` 与 `proxy_pass`。
+- 本地开发与预览不用改 Nginx：把 `rss.liveUrl` 设为 `'/rss-feed'` 后，`vite.config.ts` 已为 `server.proxy` 和 `preview.proxy` 配好同样的本地代理。
+- 如果更换了 `rss.liveUrl` 路径，Nginx 的 location 与 Vite 代理键也要一起改；如果博客 RSS 换了地址，同时修改 `rss.url` 与 `proxy_pass`。
 - 如果站点前有 CDN：`/rss-feed` 响应已带 `Cache-Control: no-store`，请确认 CDN 不缓存该路径，否则可能读到旧内容；首页 `index.html` 保持 `no-cache`。
 
 ### 3. 为什么不让浏览器直接读 `https://blog.fivk.cn/feed/`
 
 浏览器跨域读取响应需要博客返回 `Access-Control-Allow-Origin` 响应头，目前博客 RSS 没有这个头，直接 `fetch` 会被 CORS 拦截并在控制台报错。相比之下，`/rss-feed` 同源代理不需要改博客站点，不暴露跨域头，也不会让访客直接请求博客或第三方服务。第三方 RSS 转 JSON 代理虽然零配置，但实测响应可达 3–6 秒、可能限流，而且把可用性交给外部服务，不建议长期使用。
 
-### 4. 可选：每天一次的快照刷新（不配置也可以）
+### 4. 可选：自动刷新或每天一次的快照任务（不配置也可以）
 
-实时读取已经保证访客看到最新文章，**不配置任何定时任务也能正常工作**。以下能力只在“希望搜索引擎、禁用 JS 环境或首屏的预渲染快照也每天更新”时才需要，可以完全忽略：
+默认纯静态模式只需要手动 `npm run build` 上传；以下能力都完全可选，不需要可以跳过：
 
-- `npm run rss`：只更新本地 `src/data/posts.json` 快照。
-- `npm run build`：抓取一次 RSS 快照 → 类型检查 → 构建 → 预渲染；重新上传 `dist/` 后首屏快照与 SEO 内容更新。
-- `npm run sync`：快照有变化或部署落后时自动构建并安全部署（配置 `AUTO_SYNC_DEPLOY_DIR` 后生效）；不配置则只更新本地 `dist/`。
-- 服务器自动刷新快照：`deploy/fivk-sync.timer` 默认每天 04:30（服务器本地时区）运行一次，配套 `fivk-sync.service` 与 `fivk-sync.env.example`；包含并发锁、目标保护、最近 5 份备份、部署后本地/线上校验和失败自动回滚。
+- `npm run rss`：只联网刷新本地 `src/data/posts.json` 快照（不构建、不上传）。
+- `npm run build`：抓取一次 RSS 快照 → 类型检查 → 构建 → 预渲染；重新上传 `dist/` 后，访客看到的文章、Google 等搜索引擎收录的内容与禁用 JS 环境的内容同时更新。**默认日常就用这一条。**
+- `npm run sync`：快照有变化或线上落后时自动构建并安全部署（需配置 `AUTO_SYNC_DEPLOY_DIR`）；不配置则只更新本地 `dist/`，适合手动跑一次。
+- 服务器定时自动刷新：`deploy/fivk-sync.timer` 默认每天 04:30（服务器本地时区）运行一次，配套 `fivk-sync.service` 与 `fivk-sync.env.example`；包含并发锁、目标保护、最近 5 份备份、部署后本地/线上校验和失败自动回滚。配置后，即使不开启实时读取，首页与 SEO 快照也会每天自动更新。
 
 可选定时任务的环境变量：
 
@@ -763,8 +756,8 @@ location = /rss-feed {
 - `public/robots.txt` 允许抓取并声明 `Sitemap: https://fivk.cn/sitemap.xml`。
 - `public/sitemap.xml` 包含首页 `<loc>https://fivk.cn/</loc>` 与更新日期。
 - **构建时预渲染**：`npm run build` 的最后一步会把完整首页内容写入 `dist/index.html`。因此即使用户禁用 JavaScript，也能直接看到标题、介绍、三个网站入口、三篇最新文章、版权与备案信息；搜索引擎抓取到的不是空的 `<div id="root"></div>`。
-- 浏览器加载页面后由 `src/main.tsx` 使用 `hydrateRoot` 接管，随后前端请求同源 `/rss-feed` 实时更新“最近文章”（见第八节），悬停、点击、RSS、年份更新等交互与普通 React 应用一致。
-- 搜索引擎与禁用 JavaScript 的环境看到的是构建时的预渲染快照（含当时最新三篇）；如果希望快照也每天自动更新，可选择启用第八节末尾的定时任务，或手动重新构建部署。
+- 浏览器加载页面后由 `src/main.tsx` 使用 `hydrateRoot` 接管，悬停、点击、RSS、年份更新等交互与普通 React 应用一致。默认不请求任何额外的 RSS 地址；如果开启了第八节的可选实时读取，才会请求 `rss.liveUrl` 更新“最近文章”。
+- 搜索引擎与禁用 JavaScript 的环境看到的是构建时的预渲染内容（含当时最新三篇）；博客发文后重新 `npm run build` 并上传即可更新，也可以启用第八节的可选自动同步。默认页面不会因为第三方接口超时或失败而影响 SEO 内容。
 
 ### 5. 上线后的建议操作
 
@@ -781,8 +774,8 @@ location = /rss-feed {
 - 字体只打包实际使用的两个可变字体，通过 `unicode-range` 按需加载，不请求第三方字体 CDN。
 - 头像使用给定的 640px 地址，并设置了明确的显示尺寸、`referrerPolicy="no-referrer"`，加载失败时自动显示首字母 `F` 占位。
 - 头像来源使用 `preconnect` / `dns-prefetch` 预连接，加快首屏头像显示。
-- “最近文章”首屏使用构建时静态快照，不阻塞首屏；加载后浏览器只请求同源 `/rss-feed`（Nginx 反向代理博客 RSS，6 秒超时、`cache: 'no-store'`），实时更新最新三篇；不直接跨域请求博客，不依赖第三方代理或外部脚本。
-- 实时读取失败时安静回退到预渲染快照，页面不会空白或出现脚本异常；单次访问约经 Nginx 转发一次 RSS（约 60 KB），个人站点访问量下可以忽略。
+- “最近文章”是构建时写入页面的静态内容，默认模式不发出任何 RSS 请求，不阻塞首屏，也不依赖第三方服务。
+- 可选的实时读取（`rss.liveUrl` 非空时）在页面加载后只请求一次同源 `/rss-feed`（6 秒超时、`cache: 'no-store'`）；失败时安静回退到预渲染快照，页面不会空白或出现脚本异常。
 - 可选的自动部署只写入有变化的静态文件，先资源、后 `index.html`、最后清理旧文件；每次部署前自动备份并保留最近 5 份，失败自动回滚。
 - 分享封面为 JPEG（约 68 KB），避免使用过大的图片影响分享抓取。
 - 所有外部链接均使用 `target="_blank"` 与 `rel="noopener noreferrer"`。
@@ -798,10 +791,11 @@ location = /rss-feed {
 - 页面无控制台报错、警告或失败请求；预渲染 HTML 与客户端水合（hydration）一致。
 - 自动化交互与 SEO 检查 **24/24 通过**：整卡点击、三篇文章各自跳转、RSS 链接独立跳转、两个备案链接、悬停反馈、Tab 聚焦顺序、头像失败占位、动态版权年份、减少动效偏好、禁用 JavaScript 时内容完整、JSON-LD 与静态资源等。
 - RSS 脚本检查：原始条目未按时间排序时仍正确取最新三篇；抓取失败时沿用上次数据且不中断构建；文章无变化时不改写 `posts.json`。
-- 实时读取 RSS 端到端检查 **7/7 通过**（真实同源代理 + 模拟新文章 + 代理未配置/503 兜底）：浏览器只请求同源 `/rss-feed`；预渲染首屏后无需重新构建即可更新为模拟新文章；代理返回首页 HTML 或 503 时保留预渲染三篇；无控制台错误、水合警告或脚本异常；Nginx 片段、Vite 代理与 `rss.liveUrl` 路径一致。
+- 纯静态默认模式检查：直接上传 `dist/` 时页面只显示预渲染的三篇文章，不请求 `/rss-feed`，无 404、无控制台错误，390px 与 1440px 下无横向溢出。
+- 可选实时读取端到端检查（`rss.liveUrl` 设为 `'/rss-feed'` 时）**7/7 通过**（真实同源代理 + 模拟新文章 + 代理未配置/503 兜底）：浏览器只请求同源 `/rss-feed`；预渲染首屏后无需重新构建即可更新为模拟新文章；代理返回首页 HTML 或 503 时保留预渲染三篇；无控制台错误、水合警告或脚本异常。
 - 页面回归：13 种视口 0 失败，交互与 SEO 24/24 通过。
 - 可选自动同步端到端检查 **12/12 通过**（模拟 RSS + 临时部署目录 + 本地 HTTP 站点）：首次部署、无变化跳过、非空目录保护、显式接管与备份、备份轮转、校验失败自动回滚、恢复后补部署、并发锁、RSS 失败不改站点、首次失败清理半成品。
-- `deploy/nginx-rss-proxy.conf` 为线上 Nginx 同源代理片段；实际需要在你的服务器贴入一次（本机开发环境未登录线上服务器）。本地 `vite.config.ts` 已配置等价代理并实测通过。
+- `deploy/nginx-rss-proxy.conf` 仅为可选的实时读取提供；默认纯静态部署不需要粘贴任何 Nginx 片段。
 
 ---
 
@@ -817,18 +811,17 @@ npm install --registry=https://registry.npmmirror.com
 
 **2. 修改了 `site.ts`，页面没有变化？**
 
-开发模式（`npm run dev`）保存后会自动刷新；如果运行的是 `npm run preview`，需要重新执行 `npm run build`，因为预览服务读取的是 `dist/` 里的构建产物。日常博客发文由前端实时读取 RSS，不需要重新构建；但修改页面代码、样式、文案或 `site.ts` 后，请手动执行 `npm run build` 并重新上传 `dist/`。
+开发模式（`npm run dev`）保存后会自动刷新；如果运行的是 `npm run preview`，需要重新执行 `npm run build`，因为预览服务读取的是 `dist/` 里的构建产物。修改页面代码、样式、文案、`site.ts`，或者博客发布了新文章，请手动执行 `npm run build` 并重新上传 `dist/`（如果开启了可选的实时读取，博客发文无需重新构建，但修改代码/文案仍需重新构建上传）。
 
 **3. “最近文章”没有更新？**
 
-首页每次打开都会实时读取同源 `/rss-feed`，正常不需要任何定时任务。按下面顺序排查：
+“最近文章”来自构建时抓取的 RSS 快照，默认不会自动更新。按下面顺序处理：
 
-- **确认新文章已经出现在博客 RSS 里**：浏览器直接打开 `https://blog.fivk.cn/feed/`，看新文章是否在其中（博客缓存插件可能延迟输出）。
-- **确认 fivk.cn 的同源代理已配置**：执行 `curl -I https://fivk.cn/rss-feed`，应返回 `200` 且 `Content-Type` 为 `application/rss+xml`。如果返回 `text/html` 或 404，说明 Nginx 还没有粘贴 `deploy/nginx-rss-proxy.conf` 里的 `location = /rss-feed`，按第八节配置一次即可。
-- 改完 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`；如果用了 CDN，确认 `/rss-feed` 没有被 CDN 缓存（响应带 `Cache-Control: no-store`）。
-- 页面始终会显示预渲染的三篇快照；实时读取失败不会报错或空白，可打开浏览器开发者工具 Network 面板看 `/rss-feed` 请求状态。
-- **想让搜索引擎/禁用 JS 环境看到的快照也更新**：重新执行 `npm run build` 并上传 `dist/`；或按第八节末尾配置可选的每天 04:30 定时快照任务。
-- 本地开发与预览：`vite.config.ts` 已代理 `/rss-feed`；如只想更新 `src/data/posts.json` 快照，执行 `npm run rss`。
+- **先确认 `dist/` 是最新构建的**：博客发布新文章后，需要在本地重新执行 `npm run build`，再把新的 `dist/` 上传覆盖（只上传旧 `dist/` 不会变）。
+- **确认新文章已经出现在博客 RSS 里**：浏览器直接打开 `https://blog.fivk.cn/feed/`，看新文章是否在其中（博客缓存插件可能延迟输出）。最新三篇按 `pubDate` 倒序选取，不是 RSS 原始顺序。
+- **只想更新文章而不修改页面**：执行 `npm run build` 即可（会重新抓取 RSS 并预渲染）；也可以先执行 `npm run rss` 确认快照已更新，再构建上传。抓取失败时会沿用旧数据，终端会打印 `[rss] 抓取失败`。
+- **开启可选实时读取后不用重新构建**：把 `rss.liveUrl` 设为 `'/rss-feed'`，按第八节在 Nginx 添加一次代理；之后访客刷新首页就会自动看到最新三篇。排查时执行 `curl -I https://fivk.cn/rss-feed`，应返回 `200` 且 `Content-Type` 为 `application/rss+xml`；若返回 404 或 `text/html`，检查 Nginx 片段是否已保存并重载。
+- 实时读取失败时页面仍会显示预渲染的三篇快照，不会报错或空白；可打开浏览器开发者工具 Network 面板看 `/rss-feed` 请求状态。
 
 **4. 头像不显示，只显示字母 F？**
 
@@ -858,9 +851,11 @@ npm install --registry=https://registry.npmmirror.com
 
 部署前脚本会校验路径：拒绝磁盘根目录与项目根目录；非空且没有 `.fivk-homepage` 标记的目录必须显式用 `AUTO_SYNC_DEPLOY_INIT=1` 确认一次才会接管。每次部署前都会把现有站点完整备份到 `.sync/backups/`，部署或线上校验失败时自动回滚；只清理部署目录里旧版本遗留的文件，并保留 `.well-known/`。请务必确认 `AUTO_SYNC_DEPLOY_DIR` 与 Nginx 的 `root` 完全一致，不要把其他网站目录填进去。
 
-**11. 宝塔面板怎么配置 `/rss-feed`？**
+**11. 宝塔面板需要配置 `/rss-feed` 或计划任务吗？**
 
-宝塔面板 → 网站 → fivk.cn → 设置 → 配置文件，在 `server { ... }` 内粘贴 `deploy/nginx-rss-proxy.conf` 里的整段 `location = /rss-feed { ... }`，保存即可（宝塔会自动重载 Nginx）。不需要添加计划任务。验证：`curl -I https://fivk.cn/rss-feed` 返回 `200` 且 `Content-Type: application/rss+xml; charset=UTF-8`。之后博客发文，访客刷新首页即可看到最新三篇。
+默认都不需要。纯静态模式只需本地 `npm run build` 后，把 `dist/` 里的文件上传覆盖到站点根目录（例如 `/www/wwwroot/fivk.cn`），以后博客发文重新构建并上传一次即可。
+
+只有想开启“访客每次访问自动读取最新 RSS”时，才需要在宝塔中粘贴一次代理：先把 `src/config/site.ts` 的 `rss.liveUrl` 改为 `'/rss-feed'` 并重新构建上传，然后到 网站 → fivk.cn → 设置 → 配置文件，在 `server { ... }` 内粘贴 `deploy/nginx-rss-proxy.conf` 的 `location = /rss-feed { ... }` 整段并保存。验证：`curl -I https://fivk.cn/rss-feed` 返回 `200` 且 `Content-Type: application/rss+xml; charset=UTF-8`。
 
 ---
 
@@ -868,6 +863,7 @@ npm install --registry=https://registry.npmmirror.com
 
 版本号遵循语义化版本（Semantic Versioning），完整更新内容见 [CHANGELOG.md](./CHANGELOG.md)。
 
+- `v1.3.1`：默认改回纯静态模式，`npm run build` 后直接上传 `dist/` 即可（不需要 Nginx 代理与定时任务）；实时读取 RSS 改为 `rss.liveUrl` 可选项，默认留空且页面不发出额外请求。
 - `v1.3.0`：首页每次访问通过同源 `/rss-feed` 反向代理实时读取 RSS 并更新“最近文章”，不再需要定时任务；构建预渲染快照保留为首屏、SEO 与读取失败兜底；原定时快照能力保留为可选。
 - `v1.2.1`：可选定时快照任务的默认频率改为每天一次（服务器时间凌晨 04:30）；上传命令包含隐藏文件 `.fivk-homepage`。
 - `v1.2.0`：新增 RSS 自动同步与安全部署方案（按需构建、并发锁、目标保护、备份轮转、校验失败自动回滚、systemd 定时任务，初始频率为每 15 分钟）。

@@ -2,6 +2,31 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.3.1] - 2026-12-19
+
+默认部署方式改回**纯静态**：`npm run build` 会抓取 RSS 并把三篇文章预渲染进页面，直接上传 `dist/` 即可，不需要配置 Nginx 代理，也不需要任何定时任务。实时读取保留为可选能力。
+
+### 变更
+
+- `src/config/site.ts`：`rss.liveUrl` 默认值由 `'/rss-feed'` 改为 `''`；注释说明留空即纯静态，填 `'/rss-feed'` 才开启实时读取。
+- `src/components/LatestPosts.tsx`：`liveUrl` 为空时不发起任何请求，只展示构建时预渲染的三篇文章；非空时保持原有的读取、排序、原地更新与失败回退逻辑。
+- `src/lib/liveRss.ts`、`vite.config.ts`：同步更新注释，说明实时读取与本地 `/rss-feed` 代理均为可选。
+- 文档：`README.md` 的部署说明、配置示例、性能与 FAQ 调整为默认纯静态；实时读取和定时同步统一标注为可选。
+
+### 修复
+
+- 未配置 Nginx 时直接上传 `dist/` 不会再在每次访问时发出无意义的 `/rss-feed` 请求（此前会 404 后静默回退）。
+
+### 验证
+
+- `npm run typecheck`、`npm run build` 通过；构建仍然抓取 RSS 并预渲染三篇文章。
+- 本地预览 390px 与 1440px：三篇文章正常显示，`/rss-feed` 请求数为 0，无控制台错误、无失败请求、无横向溢出。
+- 可选实时读取路径保持可用：把 `rss.liveUrl` 改回 `'/rss-feed'` 并配置代理后即可恢复原有行为。
+
+### 设计说明
+
+- 公共跨域代理实测：`allorigins` 约 7 秒、`rss2json` 约 3 秒、`codetabs` 返回 521、`corsproxy` 需要付费 Key，因此不将其作为默认依赖；需要实时更新时仍推荐一次性配置同源 `/rss-feed` 反向代理。
+
 ## [1.3.0] - 2026-12-19
 
 首页改为**每次访问实时读取 RSS**，不再需要任何定时任务；构建时预渲染的三篇文章继续作为首屏、SEO 与读取失败时的兜底。
@@ -216,6 +241,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.3.1]: https://fivk.cn/
 [1.3.0]: https://fivk.cn/
 [1.2.1]: https://fivk.cn/
 [1.2.0]: https://fivk.cn/
