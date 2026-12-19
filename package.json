@@ -11,9 +11,7 @@
   "scripts": {
     "dev": "vite",
     "rss": "node scripts/fetch-rss.mjs",
-    "sync": "node scripts/auto-sync.mjs",
     "build": "node scripts/fetch-rss.mjs && tsc --noEmit && vite build && node scripts/prerender.mjs",
-    "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

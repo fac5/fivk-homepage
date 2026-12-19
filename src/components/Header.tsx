@@ -1,8 +1,8 @@
 import { siteConfig } from '../config/site';
 
 /**
- * 顶部区域：Fivk. 和很小的 PERSONAL HOMEPAGE 辅助文字，
- * 保持像一张简洁的数字名片。
+ * 顶部区域：Fivk. 和很小的“个人主页”辅助文字，
+ * 与网页标题“Fivk 的个人主页”呼应。
  */
 export function Header() {
   const { profile, meta } = siteConfig;

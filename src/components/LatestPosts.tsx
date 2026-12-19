@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Rss } from 'lucide-react';
 import { siteConfig } from '../config/site';
 import postsData from '../data/posts.json';
-import { fetchLivePosts, resolveLiveSources, sameFeedPosts } from '../lib/liveRss';
+import { fetchLivePosts, sameFeedPosts } from '../lib/liveRss';
 import type { FeedPost } from '../lib/liveRss';
 
 /** 构建时写入的预渲染快照：负责首屏、SEO 与实时读取失败时的兜底 */
@@ -11,9 +11,8 @@ const snapshotPosts: FeedPost[] = (postsData.items as FeedPost[]).slice(0, 3);
 /**
  * 最新文章：
  * 1. 首屏直接展示构建时预渲染的三篇文章（爬虫与禁用 JS 时也能看到）；
- * 2. 页面加载后按 rss.liveMode 实时读取最新 RSS（默认通过公共跨域代理，
- *    直接上传 dist/ 即可自动同步；也可切换为同源代理或关闭），有新文章立即更新；
- * 3. 未配置、超时或所有来源都失败时，安静地保留预渲染快照。
+ * 2. 页面加载后浏览器通过公共跨域代理读取最新 RSS，有新文章立即原地更新；
+ * 3. 代理超时或全部失败时，安静地保留预渲染快照。
  */
 export function LatestPosts() {
   const { sections, rss, sites } = siteConfig;
@@ -21,12 +20,9 @@ export function LatestPosts() {
   const [livePosts, setLivePosts] = useState<FeedPost[] | null>(null);
 
   useEffect(() => {
-    const sources = resolveLiveSources(rss);
-    if (sources.length === 0) return;
-
     let cancelled = false;
 
-    fetchLivePosts(sources)
+    fetchLivePosts(rss.url)
       .then((items) => {
         if (cancelled) return;
         setLivePosts((previous) => {
@@ -41,7 +37,7 @@ export function LatestPosts() {
     return () => {
       cancelled = true;
     };
-  }, [rss.url, rss.liveMode, rss.livePath]);
+  }, [rss.url]);
 
   const posts = livePosts ?? snapshotPosts;
 

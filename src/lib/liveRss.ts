@@ -1,55 +1,33 @@
 /**
  * 浏览器端实时读取 RSS
  * ------------------------------------------------------------------
- * 纯静态站点无法直接跨域读取博客 RSS（博客未返回 CORS 头），因此按
- * site.ts 的 rss.liveMode 决定读取方式：
- * - 'public-proxy'（默认）：依次请求公共跨域代理 rss2json、allorigins，
- *   只上传 dist/ 也能在访客打开页面时刷新最新三篇；
- * - 'same-origin'：请求自己站点的 rss.livePath（需要配置 Nginx 反向代理）；
- * - 'off'：不发起任何请求。
- * 所有来源都失败时由调用方保留构建时预渲染的快照，不输出报错。
+ * 纯静态站点无法直接跨域读取博客 RSS（博客未返回 CORS 头），因此依次
+ * 请求公共跨域代理 rss2json（JSON）与 allorigins（原始 XML），只要
+ * 拿到最新文章就更新页面；全部失败时由调用方保留构建时预渲染的快照。
  */
-
-export type RssLiveMode = 'public-proxy' | 'same-origin' | 'off';
-
-export interface LiveRssConfig {
-  /** 博客 RSS 原始地址 */
-  url: string;
-  /** 实时读取方式 */
-  liveMode: RssLiveMode;
-  /** 'same-origin' 模式下使用的同源路径 */
-  livePath: string;
-}
-
-export interface LiveRssSource {
-  /** json：rss2json 兼容格式；xml：RSS 原始 XML */
-  format: 'json' | 'xml';
-  url: string;
-}
 
 export interface FeedPost {
   title: string;
   url: string;
   date: string;
-  publishedAt: string;
+}
+
+interface LiveSource {
+  /** json：rss2json 兼容格式；xml：RSS 原始 XML */
+  format: 'json' | 'xml';
+  url: string;
 }
 
 const MAX_POSTS = 3;
-const DEFAULT_TIMEOUT_MS = 10000;
+const TIMEOUT_MS = 10000;
 
-/** 按 site.ts 的配置生成要依次尝试的实时来源；无需实时读取时返回空数组 */
-export function resolveLiveSources(rss: LiveRssConfig): LiveRssSource[] {
-  if (rss.liveMode === 'same-origin') {
-    return rss.livePath ? [{ format: 'xml', url: rss.livePath }] : [];
-  }
-  if (rss.liveMode === 'public-proxy') {
-    const encoded = encodeURIComponent(rss.url);
-    return [
-      { format: 'json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
-      { format: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` },
-    ];
-  }
-  return [];
+/** 生成要依次尝试的公共代理地址；rss2json 正常约 3 秒，allorigins 作为备选 */
+function resolveLiveSources(rssUrl: string): LiveSource[] {
+  const encoded = encodeURIComponent(rssUrl);
+  return [
+    { format: 'json', url: `https://api.rss2json.com/v1/api.json?rss_url=${encoded}` },
+    { format: 'xml', url: `https://api.allorigins.win/raw?url=${encoded}` },
+  ];
 }
 
 /** 按北京时间格式化为 YYYY-MM-DD，与构建脚本保持一致 */
@@ -72,7 +50,7 @@ interface RawEntry {
 
 /**
  * 统一清洗与排序：只接受 http(s) 链接、按 URL 去重、按发布时间倒序后取最新三篇。
- * 注意：RSS 原始条目不一定按时间排序（例如置顶的归档文章），所以必须排序后再截取。
+ * RSS 原始条目不一定按时间排序（例如置顶的归档文章），所以必须排序后再截取。
  */
 function finalizeEntries(entries: RawEntry[], limit: number): FeedPost[] {
   const seen = new Set<string>();
@@ -91,32 +69,26 @@ function finalizeEntries(entries: RawEntry[], limit: number): FeedPost[] {
     if (seen.has(url.href)) continue;
 
     seen.add(url.href);
-    valid.push({ title: entry.title, link: entry.link, timestamp: entry.timestamp, url: url.href });
+    valid.push({ title: entry.title, timestamp: entry.timestamp, link: entry.link, url: url.href });
   }
 
   valid.sort((a, b) => b.timestamp - a.timestamp);
 
-  return valid.slice(0, limit).map((entry) => {
-    const published = new Date(entry.timestamp);
-    return {
-      title: entry.title,
-      url: entry.url,
-      date: formatBeijingDate(published),
-      publishedAt: published.toISOString(),
-    };
-  });
+  return valid.slice(0, limit).map((entry) => ({
+    title: entry.title,
+    url: entry.url,
+    date: formatBeijingDate(new Date(entry.timestamp)),
+  }));
 }
 
-/** 解析 RSS 原始 XML，返回按发布时间倒序排列的最新三篇文章 */
-export function parseRssPosts(xml: string, limit = MAX_POSTS): FeedPost[] {
+/** 解析 RSS 原始 XML（allorigins 返回），按发布时间倒序取最新三篇 */
+function parseRssPosts(xml: string, limit = MAX_POSTS): FeedPost[] {
   if (typeof DOMParser === 'undefined' || !xml.trim()) return [];
 
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  // 代理返回错误页或 HTML 时会解析失败，这里安静地返回空数组，交由调用方继续尝试或回退快照
   if (doc.getElementsByTagName('parsererror').length > 0) return [];
 
-  const nodes = Array.from(doc.getElementsByTagName('item'));
-  const entries: RawEntry[] = nodes.map((node) => {
+  const entries: RawEntry[] = Array.from(doc.getElementsByTagName('item')).map((node) => {
     const text = (tag: string) =>
       (node.getElementsByTagName(tag)[0]?.textContent ?? '').replace(/\s+/g, ' ').trim();
     return {
@@ -138,8 +110,8 @@ function parseProxyTimestamp(value: unknown): number {
   return new Date(isUtcFormat ? `${trimmed.replace(' ', 'T')}Z` : trimmed).getTime();
 }
 
-/** 解析 rss2json 的 JSON 返回，同样按发布时间倒序取最新三篇 */
-export function parseRssJson(text: string, limit = MAX_POSTS): FeedPost[] {
+/** 解析 rss2json 的 JSON 返回，按发布时间倒序取最新三篇 */
+function parseRssJson(text: string, limit = MAX_POSTS): FeedPost[] {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -169,13 +141,12 @@ export function parseRssJson(text: string, limit = MAX_POSTS): FeedPost[] {
 }
 
 /** 从单个来源读取并解析文章；失败时抛出错误，由 fetchLivePosts 继续尝试下一个来源 */
-async function fetchFromSource(source: LiveRssSource, timeoutMs: number): Promise<FeedPost[]> {
+async function fetchFromSource(source: LiveSource): Promise<FeedPost[]> {
   const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+  const timer = globalThis.setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
     const response = await fetch(source.url, {
-      method: 'GET',
       headers: {
         accept:
           source.format === 'json'
@@ -186,32 +157,23 @@ async function fetchFromSource(source: LiveRssSource, timeoutMs: number): Promis
       credentials: 'omit',
       signal: controller.signal,
     });
-    if (!response.ok) {
-      throw new Error(`实时 RSS 来源返回 HTTP ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`实时 RSS 来源返回 HTTP ${response.status}`);
 
     const text = await response.text();
     const items = source.format === 'json' ? parseRssJson(text) : parseRssPosts(text);
-    if (items.length === 0) {
-      throw new Error('实时 RSS 来源未返回可解析的文章');
-    }
+    if (items.length === 0) throw new Error('实时 RSS 来源未返回可解析的文章');
     return items;
   } finally {
     globalThis.clearTimeout(timer);
   }
 }
 
-/** 依次尝试所有来源；第一个成功的立即返回，全部失败时抛出最后一个错误 */
-export async function fetchLivePosts(
-  sources: LiveRssSource[],
-  timeoutMs = DEFAULT_TIMEOUT_MS,
-): Promise<FeedPost[]> {
-  if (sources.length === 0) throw new Error('未配置实时 RSS 来源');
-
+/** 依次尝试公共代理；第一个成功的立即返回，全部失败时抛出错误 */
+export async function fetchLivePosts(rssUrl: string): Promise<FeedPost[]> {
   let lastError: unknown;
-  for (const source of sources) {
+  for (const source of resolveLiveSources(rssUrl)) {
     try {
-      return await fetchFromSource(source, timeoutMs);
+      return await fetchFromSource(source);
     } catch (error) {
       lastError = error;
     }
