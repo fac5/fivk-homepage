@@ -12,10 +12,8 @@ export function Footer() {
       <div className="shell">
         <div className="site-footer__inner">
           <p className="site-footer__copyright">
-            <span className="site-footer__brand">{footer.copyrightName}</span>
-            <span>
-              © {currentYear}
-            </span>
+            <span className="site-footer__brand">{footer.copyrightName}</span>{' '}
+            <span>© {currentYear}</span>
           </p>
 
           <nav className="site-footer__records" aria-label="网站备案信息">

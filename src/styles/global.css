@@ -7,8 +7,10 @@
    4. 顶部区域 Header
    5. 通用小节标签
    6. 个人介绍 Profile
-   7. 入场动效
-   8. 响应式与减少动态效果
+   7. 个人网站入口 Sites
+   8. 页脚 Footer
+   9. 入场动效
+   10. 响应式与减少动态效果
    ========================================================================== */
 
 /* 1. 设计变量 ------------------------------------------------------------- */
@@ -21,7 +23,7 @@
 
   --ink: #f5f5f2;
   --ink-muted: #92989a;
-  --ink-faint: #7c8587;
+  --ink-faint: #838c8e;
 
   --accent: #b6f36b;
   --accent-soft: rgba(182, 243, 107, 0.09);
@@ -164,7 +166,9 @@ svg {
 }
 
 .page__main {
+  display: flex;
   flex: 1;
+  align-items: center;
   padding-block: clamp(2.75rem, 7vh, 5.25rem) clamp(2.75rem, 6vh, 4.75rem);
 }
 
@@ -781,9 +785,7 @@ svg {
   .site-card__description {
     font-size: 0.8125rem;
   }
-}
 
-@media (max-width: 480px) {
   .site-header__identity {
     gap: 0.7rem;
   }
