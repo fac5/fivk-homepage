@@ -2,6 +2,34 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.4.0] - 2026-12-19
+
+默认启用**零配置实时读取 RSS**：只需 `npm run build` 后上传 `dist/`，访客打开页面时浏览器就会读取博客最新文章并自动更新“最近文章”，不需要配置 Nginx，也不需要定时任务。
+
+### 新增
+
+- `src/lib/liveRss.ts`：新增 `resolveLiveSources`，按 `rss.liveMode` 生成实时来源；默认 `'public-proxy'` 依次尝试 `api.rss2json.com`（JSON）与 `api.allorigins.win`（原始 XML），单个来源失败自动切换下一个，每个来源 10 秒超时、`cache: 'no-store'`。
+- `parseRssJson`：解析 rss2json 返回的 JSON，把其不带时区的 UTC `pubDate` 正确转换为北京时间日期；与 XML 解析共用链接协议校验、URL 去重、`pubDate` 倒序取最新三篇的逻辑。
+- `src/config/site.ts`：`rss` 配置由 `liveUrl` 改为 `liveMode` + `livePath`，支持 `'public-proxy'`（默认）/ `'same-origin'`（Nginx 同源代理）/ `'off'`（关闭实时读取）。
+
+### 变更
+
+- `src/components/LatestPosts.tsx`：页面加载后按配置读取实时文章，与当前列表相同则不重渲染，全部失败时安静保留预渲染快照。
+- `vite.config.ts`：`/rss-feed` 本地代理仅在 `liveMode: 'same-origin'` 时使用。
+- 文档：`README.md` 重写第八节（三种实时方式、公共代理说明、同源迁移步骤、关闭与自动快照），并同步更新部署、性能、验证与 FAQ；`CHANGELOG.md` 增加本版本。
+
+### 设计说明
+
+- 博客 RSS 未返回 CORS 头，浏览器不能直接跨域读取。默认用已允许跨域的公共代理实现零配置；实测 `rss2json` 约 3 秒，`allorigins` 较慢（约 7 秒且偶尔超时）仅作备选；其他测试的代理不可用（`codetabs` 返回 521、`corsproxy` 需要付费 Key、`feed2json` 无 CORS 头）。
+- 公共代理只接收公开的博客 RSS 地址，不发送访客信息；全部失败时页面仍显示构建快照，不影响访问与 SEO。对稳定性要求更高时，可把 `liveMode` 改为 `'same-origin'` 并配置一次 `/rss-feed` 反向代理。
+
+### 验证
+
+- `npm run typecheck`、`npm run build` 通过；构建仍抓取 RSS 并预渲染三篇文章。
+- 默认零配置实时读取端到端测试 **4/4 通过**：真实代理成功更新三篇（日期正确、无控制台错误，只请求 `api.rss2json.com`）；模拟博客新文章无需重新构建即更新；主代理失败自动回退备选代理成功；两个代理都失败时保留预渲染三篇、手机端无溢出、无未捕获错误。
+- 可选 `'same-origin'` 模式回归 **7/7 通过**；`'off'` 模式验证不发出任何实时请求、仍显示三篇；测试后均已恢复默认 `'public-proxy'`。
+- 页面回归：13 种视口 0 失败，交互与 SEO 24/24 通过。
+
 ## [1.3.1] - 2026-12-19
 
 默认部署方式改回**纯静态**：`npm run build` 会抓取 RSS 并把三篇文章预渲染进页面，直接上传 `dist/` 即可，不需要配置 Nginx 代理，也不需要任何定时任务。实时读取保留为可选能力。
@@ -241,6 +269,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.4.0]: https://fivk.cn/
 [1.3.1]: https://fivk.cn/
 [1.3.0]: https://fivk.cn/
 [1.2.1]: https://fivk.cn/
