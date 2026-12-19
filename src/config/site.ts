@@ -38,7 +38,7 @@ export interface RecordLink {
 
 export const siteConfig = {
   meta: {
-    title: 'Fivk | Personal Homepage',
+    title: 'Fivk 的个人主页',
     canonicalUrl: 'https://fivk.cn/',
     headerLabel: 'PERSONAL HOMEPAGE',
   },

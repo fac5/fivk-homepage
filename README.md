@@ -5,7 +5,7 @@
 这是 Fivk 的个人主页源码。它是一个**单页、轻量、深色极简**的个人数字名片，用来简单介绍自己，展示最新文章，并提供个人博客、相册和文件空间的访问入口。
 
 - 线上地址：<https://fivk.cn/>
-- 当前版本：**v1.1.0**
+- 当前版本：**v1.1.1**
 - 页面预览：在项目目录执行 `npm run dev` 或 `npm run preview` 后在浏览器打开终端显示的地址
 
 ---
@@ -45,7 +45,7 @@
 | 小节标题 | 强调色短竖线 + 中文小标题（关于我 / 我的网站 / 最近文章），**不使用任何数字序号标注** |
 | 交互 | 轻微淡入、卡片悬停上移 2px、图标反色、文章行标题变强调色、箭头轻移；完整支持 `prefers-reduced-motion` |
 
-> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。
+> v1.1.0 已根据反馈移除旧版的 `01 / HOME`、`01 — ABOUT`、`02 — PLACES`、`3 ENTRIES`、`01 / BLOG` 等数字序号，并把页脚备案信息改为官方标准书写格式（去掉方括号）。v1.1.1 将网站标题统一改为中文“Fivk 的个人主页”。
 
 ---
 
@@ -377,10 +377,10 @@ git commit -m "feat: 更新个人介绍"
 git switch develop
 git merge --no-ff feature/update-profile -m "chore: 合并个人介绍更新"
 
-# 4. 测试无误后合并到 main，并打上新版本标签（例如 v1.1.1）
+# 4. 测试无误后合并到 main，并打上新版本标签（例如 v1.1.2）
 git switch main
-git merge --no-ff develop -m "chore: 发布 v1.1.1"
-git tag -a v1.1.1 -m "v1.1.1"
+git merge --no-ff develop -m "chore: 发布 v1.1.2"
+git tag -a v1.1.2 -m "v1.1.2"
 git switch develop
 git merge --ff-only main
 ```
@@ -388,7 +388,9 @@ git merge --ff-only main
 版本记录：
 
 - `v1.0.0`：首个正式版本（基础个人主页、三个网站入口、RSS 胶囊按钮、版权与备案）。
+- `v1.1.1`：网站标题改为中文“Fivk 的个人主页”，同步更新分享标题与结构化数据。
 - `v1.1.0`：首页展示最新三篇文章、移除数字序号标注、完善 SEO 与预渲染、备案信息改为标准格式。
+- `v1.0.0`：首个正式版本（基础个人主页、三个网站入口、RSS 胶囊按钮、版权与备案）。
 
 > 当前仓库只有本地记录，尚未配置远程仓库。如果以后推送到 GitHub / Gitee 等平台，再执行 `git remote add origin <远程仓库地址>` 和 `git push -u origin main`、`git push --tags` 即可。
 
@@ -576,7 +578,7 @@ v1.1.0 对 SEO 做了系统完善，覆盖基础元信息、社交分享、结�
 
 ### 1. 基础元信息（`index.html`）
 
-- **Title**：`Fivk | Personal Homepage`
+- **Title**：`Fivk 的个人主页`（浏览器标签页、搜索结果与分享卡片统一使用中文标题，不使用英文标题）
 - **Meta Description**：包含“Fivk 的个人主页”“记录生活，探索技术，保持热爱”以及 Blog、Gallery、OpenList 等信息
 - **Meta Keywords**：`Fivk`、`Fivk 个人主页`、各子站名称与“个人博客”等核心词
 - **Author / Robots**：`Fivk`、`index, follow, max-image-preview:large`
@@ -695,5 +697,5 @@ npm install --registry=https://registry.npmmirror.com
 
 版本号遵循语义化版本（Semantic Versioning），完整更新内容见 [CHANGELOG.md](./CHANGELOG.md)。
 
-- `v1.1.0`：首页展示 RSS 最新三篇文章；移除数字序号标注并优化页面层次；完善 SEO（预渲染、结构化数据、分享封面、站点地图）；页脚备案信息改为标准格式。
+- `v1.1.1`：网站标题改为中文“Fivk 的个人主页”；`v1.1.0` 首页展示 RSS 最新三篇文章、移除数字序号标注、完善页面层次与 SEO（预渲染、结构化数据、分享封面、站点地图）、页脚备案信息改为标准格式。
 - `v1.0.0`：首个正式版本，包含完整个人主页、三个网站入口、RSS 订阅入口、版权与备案信息、响应式适配及文档。

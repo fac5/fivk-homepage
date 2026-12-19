@@ -26,5 +26,6 @@ pnpm-debug.log*
 .idea/
 *.swp
 *.swo
+*.miora
 .DS_Store
 Thumbs.db
