@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "rss": "node scripts/fetch-rss.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"

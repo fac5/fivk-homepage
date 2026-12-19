@@ -31,8 +31,6 @@ export interface SiteEntry {
   url: string;
   /** 图标名称，对应 Lucide 图标 */
   icon: SiteIconName;
-  /** 可选：附带的 RSS 入口（目前只有 Blog 使用） */
-  rss?: RssLink;
 }
 
 export interface RecordLink {
@@ -73,7 +71,17 @@ export const siteConfig = {
       title: 'PLACES',
       meta: '3 ENTRIES',
     },
+    posts: {
+      title: '最近文章',
+    },
   },
+
+  /** 最新文章区域右上角的 RSS 订阅链接（文章内容由构建脚本从该地址抓取） */
+  rss: {
+    label: 'RSS',
+    url: 'https://blog.fivk.cn/feed/',
+    ariaLabel: '订阅 Fivk Blog 的 RSS',
+  } satisfies RssLink,
 
   sites: [
     {
@@ -84,11 +92,6 @@ export const siteConfig = {
       description: '记录技术、生活与日常思考。',
       url: 'https://blog.fivk.cn/',
       icon: 'notebook-pen',
-      rss: {
-        label: 'RSS',
-        url: 'https://blog.fivk.cn/feed/',
-        ariaLabel: '订阅 Fivk Blog 的 RSS',
-      },
     },
     {
       id: 'gallery',
