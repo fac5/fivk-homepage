@@ -2,6 +2,17 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.1.1] - 2026-12-19
+
+### 变更
+
+- 网站标题由英文 `Fivk | Personal Homepage` 改为中文 `Fivk 的个人主页`。
+- 同步更新 `index.html` 中的 `<title>`、`og:title`、`twitter:title`，以及 JSON-LD 中 `WebSite.alternateName` 与 `ProfilePage.name`。
+- 同步更新 `src/config/site.ts` 中的 `meta.title` 配置与 `README.md` 的标题说明。
+- 顶部可见的小号辅助文字 `PERSONAL HOMEPAGE` 属于页面装饰文案，本次保持不变。
+- `.gitignore` 补充忽略本地预览产生的 `*.miora` 临时标记文件。
+- 版本号更新为 `1.1.1`。
+
 ## [1.1.0] - 2026-12-19
 
 根据使用反馈完成内容展示、视觉标注、SEO 与页脚备案信息的集中优化。
@@ -109,5 +120,6 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.1.1]: https://fivk.cn/
 [1.1.0]: https://fivk.cn/
 [1.0.0]: https://fivk.cn/
