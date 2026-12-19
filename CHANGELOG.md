@@ -2,6 +2,26 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.5.0] - 2026-12-19
+
+页面顶部辅助文字改为中文“个人主页”，并精简项目代码与使用文档。
+
+### 变更
+
+- 顶部辅助文字由 `PERSONAL HOMEPAGE` 改为 `个人主页`（`src/config/site.ts` 的 `meta.headerLabel`），与网页标题“Fivk 的个人主页”呼应；同步调整中文字号与字距。
+- 精简实时 RSS 代码：移除 `liveMode` / `livePath` 与 `same-origin`、`off` 分支，只保留默认的公共代理读取（`rss2json` → `allorigins` 回退）；`fetchLivePosts` 直接接收 RSS 地址。
+- 移除未使用的 `FeedPost.publishedAt` 字段，`src/data/posts.json` 改为只保存 `title`、`url`、`date`。
+- 移除不再使用的自动同步体系：`scripts/auto-sync.mjs`、`scripts/lib/deploy.mjs`、`scripts/lib/rss.mjs`、`deploy/`（systemd 服务、定时器与环境变量模板、Nginx 代理片段）。
+- `scripts/fetch-rss.mjs` 改为单文件完成 RSS 抓取与解析；`scripts/prerender.mjs` 不再写入 `.fivk-homepage` 构建标记；`package.json` 移除 `sync`、`prerender` 脚本；`vite.config.ts` 移除 `/rss-feed` 代理。
+- `.gitignore` 清理不再使用的 `.sync/`、`*.miora` 等条目。
+- 重写 `README.md`：由 880 余行精简为约 200 行，只保留项目介绍、技术栈、目录、本地运行、个人信息配置、文章自动更新、部署、SEO、Git 与常见问题。
+
+### 验证
+
+- `npm run typecheck`、`npm run build` 通过；构建产物不再包含 `.fivk-homepage`。
+- 页面顶部显示 `Fivk.` 与 `个人主页`，浏览器标题仍为 `Fivk 的个人主页`。
+- 零配置实时读取端到端测试 **4/4 通过**；页面回归 13 种视口 0 失败，交互与 SEO 24/24 通过。
+
 ## [1.4.0] - 2026-12-19
 
 默认启用**零配置实时读取 RSS**：只需 `npm run build` 后上传 `dist/`，访客打开页面时浏览器就会读取博客最新文章并自动更新“最近文章”，不需要配置 Nginx，也不需要定时任务。
@@ -269,6 +289,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.5.0]: https://fivk.cn/
 [1.4.0]: https://fivk.cn/
 [1.3.1]: https://fivk.cn/
 [1.3.0]: https://fivk.cn/

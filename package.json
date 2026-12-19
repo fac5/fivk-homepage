@@ -1,7 +1,7 @@
 {
   "name": "fivk-homepage",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "description": "Fivk 的个人主页 —— 简洁、轻量的数字名片。",
   "homepage": "https://fivk.cn/",
@@ -11,9 +11,7 @@
   "scripts": {
     "dev": "vite",
     "rss": "node scripts/fetch-rss.mjs",
-    "sync": "node scripts/auto-sync.mjs",
     "build": "node scripts/fetch-rss.mjs && tsc --noEmit && vite build && node scripts/prerender.mjs",
-    "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
