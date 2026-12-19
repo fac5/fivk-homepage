@@ -10,10 +10,9 @@ const snapshotPosts: FeedPost[] = (postsData.items as FeedPost[]).slice(0, 3);
 
 /**
  * 最新文章：
- * 1. 首屏直接展示预渲染的三篇文章（爬虫与禁用 JS 时也能看到）；
- * 2. 页面加载后实时请求同源 /rss-feed（Nginx 反向代理到 Fivk Blog RSS），
- *    按发布时间取最新三篇并更新列表，有新文章立即生效，无需定时任务；
- * 3. 代理未配置、超时或网络异常时，安静地保留预渲染快照。
+ * 1. 展示构建时抓取并预渲染的三篇文章（首屏、爬虫与禁用 JS 时都能看到）；
+ * 2. 如果配置了 rss.liveUrl（默认留空、不请求），页面加载后会再请求它，
+ *    按发布时间取最新三篇并更新列表；未配置、超时或网络异常时安静保留快照。
  */
 export function LatestPosts() {
   const { sections, rss, sites } = siteConfig;
@@ -21,6 +20,8 @@ export function LatestPosts() {
   const [livePosts, setLivePosts] = useState<FeedPost[] | null>(null);
 
   useEffect(() => {
+    // 默认不启用实时读取：纯静态部署即可，不发出任何额外请求
+    if (!rss.liveUrl) return;
     let cancelled = false;
 
     fetchLivePosts(rss.liveUrl)
