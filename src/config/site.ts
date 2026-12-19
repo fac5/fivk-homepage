@@ -19,10 +19,6 @@ export interface RssLink {
 export interface SiteEntry {
   /** 唯一标识，同时用于样式钩子 */
   id: string;
-  /** 等宽编号 */
-  index: string;
-  /** 英文类别标签 */
-  kind: string;
   /** 网站名称 */
   name: string;
   /** 一句话简介 */
@@ -31,12 +27,10 @@ export interface SiteEntry {
   url: string;
   /** 图标名称，对应 Lucide 图标 */
   icon: SiteIconName;
-  /** 可选：附带的 RSS 入口（目前只有 Blog 使用） */
-  rss?: RssLink;
 }
 
 export interface RecordLink {
-  /** 完整备案号，请保持原样 */
+  /** 标准格式的完整备案号 */
   label: string;
   /** 备案查询地址 */
   url: string;
@@ -47,7 +41,6 @@ export const siteConfig = {
     title: 'Fivk | Personal Homepage',
     canonicalUrl: 'https://fivk.cn/',
     headerLabel: 'PERSONAL HOMEPAGE',
-    pageHint: '01 / HOME',
   },
 
   profile: {
@@ -63,37 +56,30 @@ export const siteConfig = {
     motto: 'STAY CURIOUS. KEEP CREATING.',
   },
 
+  /** 三个内容区块的中文小标题 */
   sections: {
-    about: {
-      index: '01',
-      title: 'ABOUT',
-    },
-    places: {
-      index: '02',
-      title: 'PLACES',
-      meta: '3 ENTRIES',
-    },
+    about: '关于我',
+    sites: '我的网站',
+    posts: '最近文章',
   },
+
+  /** 最新文章区域右上角的 RSS 订阅链接（文章内容由构建脚本从该地址抓取） */
+  rss: {
+    label: 'RSS',
+    url: 'https://blog.fivk.cn/feed/',
+    ariaLabel: '订阅 Fivk Blog 的 RSS',
+  } satisfies RssLink,
 
   sites: [
     {
       id: 'blog',
-      index: '01',
-      kind: 'BLOG',
       name: 'Fivk Blog',
       description: '记录技术、生活与日常思考。',
       url: 'https://blog.fivk.cn/',
       icon: 'notebook-pen',
-      rss: {
-        label: 'RSS',
-        url: 'https://blog.fivk.cn/feed/',
-        ariaLabel: '订阅 Fivk Blog 的 RSS',
-      },
     },
     {
       id: 'gallery',
-      index: '02',
-      kind: 'GALLERY',
       name: 'Fivk Gallery',
       description: '记录生活、旅行与值得保存的瞬间。',
       url: 'https://photo.fivk.cn/',
@@ -101,8 +87,6 @@ export const siteConfig = {
     },
     {
       id: 'openlist',
-      index: '03',
-      kind: 'OPENLIST',
       name: 'Fivk OpenList',
       description: '个人文件与数字资源空间。',
       url: 'https://open.fivk.cn/',
@@ -113,11 +97,11 @@ export const siteConfig = {
   footer: {
     copyrightName: 'Fivk.',
     icp: {
-      label: '黔ICP备案[2022009864号-1]',
+      label: '黔ICP备2022009864号-1',
       url: 'https://beian.miit.gov.cn/',
     } satisfies RecordLink,
     police: {
-      label: '黔公安备案[52262702000070]',
+      label: '贵公网安备 52262702000070号',
       url: 'https://beian.mps.gov.cn/#/query/webSearch?code=52262702000070',
     } satisfies RecordLink,
   },

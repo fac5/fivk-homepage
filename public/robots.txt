@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# 不提供 sitemap.xml —— 网站只有一个首页，无需额外的站点地图。
+Sitemap: https://fivk.cn/sitemap.xml
