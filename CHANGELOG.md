@@ -2,6 +2,62 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.1.0] - 2026-12-19
+
+根据使用反馈完成内容展示、视觉标注、SEO 与页脚备案信息的集中优化。
+
+### 新增
+
+- 首页新增“最近文章”区块：构建时从 Fivk Blog RSS 抓取文章，按 `pubDate` 倒序取**最新三篇**展示日期、标题与箭头，整行可点击跳转到对应文章。
+- 新增 `scripts/fetch-rss.mjs`：仅使用 Node.js 内置能力解析 RSS，按北京时间格式化日期，生成 `src/data/posts.json` 快照。
+- 新增 `scripts/prerender.mjs` 与 `src/entry-server.tsx`：构建时把完整首页预渲染到 `dist/index.html`，浏览器端使用 `hydrateRoot` 接管。
+- 新增 SEO 分享资源：`public/og-image.jpg`（1200×630 分享封面）、`public/apple-touch-icon.png`（180×180）、`public/sitemap.xml`。
+- 新增 JSON-LD 结构化数据：`WebSite`、`ProfilePage`、`Person`、`ImageObject`。
+- 新增 `npm run rss` 与 `npm run prerender` 脚本；`npm run build` 现在依次执行“抓取 RSS → 类型检查 → 构建 → 预渲染”。
+
+### 变更
+
+- 移除旧版 RSS 胶囊按钮；RSS 订阅改为“最近文章”标题右侧的低调文字链接，三篇文章成为主要展示内容，点击互不冲突。
+- **移除所有数字序号标注**：顶部 `01 / HOME`、小节 `01 — ABOUT` / `02 — PLACES`、`3 ENTRIES`、卡片 `01 / BLOG` 等全部去掉，改为“关于我 / 我的网站 / 最近文章”三个中文小标题，配强调色短竖线。
+- 网站入口卡片精简为“图标 + 名称 + 简介 + 箭头”，去掉分类与编号小字，整体留白更干净。
+- 页脚备案信息改为标准书写格式并重新排版：
+  - ICP 备案：`黔ICP备2022009864号-1`（去除方括号）
+  - 公安备案：`贵公网安备 52262702000070号`（去除方括号，使用标准贵州省公安联网备案简称）
+  - 两个备案链接之间改为细竖线分隔，手机端自动纵向排列。
+- 页面主内容在桌面大屏下垂直居中；最新文章使用通栏编辑式行布局，移动端改为“日期在上、标题与箭头在下”。
+
+### SEO
+
+- 完善 `index.html`：Meta Description、Keywords、Robots、Canonical、`applicable-device=pc,mobile`、`Cache-Control: no-transform / no-siteapp`。
+- Open Graph 与 Twitter Card 升级为 1200×630 专属封面图（`summary_large_image`）。
+- 新增 `link rel="alternate" type="application/rss+xml"` 供阅读器与搜索引擎发现 RSS。
+- `robots.txt` 增加 `Sitemap: https://fivk.cn/sitemap.xml`；新增 `sitemap.xml`。
+- 构建时预渲染首页，使禁用 JavaScript 时与搜索引擎抓取到的 HTML 也包含完整正文、三个网站入口、三篇文章与备案信息。
+- 头像来源增加 `preconnect` / `dns-prefetch`。
+
+### 修复
+
+- 修复预渲染页面中头像在 React 接管前已加载失败时不会显示首字母占位的问题：挂载后额外检查 `img.complete && img.naturalWidth === 0`。
+- 修复版权年份在预渲染与跨年访问时的衔接问题：预渲染使用构建年份，客户端挂载后自动更新为实际年份。
+- 修复旧版备案号带方括号、不符合标准展示习惯的问题。
+
+### 工程
+
+- RSS 抓取失败（超时 / HTTP 错误）时不中断构建，优先沿用上次数据；无历史数据时展示兜底文案。
+- RSS 文章列表与本地一致时不改写 `posts.json`，避免无意义的 Git 差异。
+- 版本号更新为 `1.1.0`。
+
+### 验证
+
+- `npm ci`、`npm run typecheck`、`npm run build` 通过。
+- 共 13 种视口（375 / 390 / 430 / 768 / 1024 / 1440 / 1920，以及 320 / 360 / 412 / 820 / 901 / 1280）检查通过：无横向滚动条与内容溢出，无控制台报错或警告。
+- 自动化交互与 SEO 检查 **24/24 通过**：整卡点击、三篇文章跳转、RSS 独立跳转、ICP / 公安备案链接、悬停反馈、Tab 顺序、焦点轮廓、头像失败占位、动态年份、`prefers-reduced-motion`、禁用 JavaScript 的预渲染内容、JSON-LD、sitemap / robots / 分享图等。
+- RSS 脚本验证：正确按时间倒序取最新三篇；抓取失败保留旧数据；文章无变化不改写数据文件。
+
+### 文档
+
+- 全面更新 `README.md`：新增 RSS 抓取与预渲染说明、环境变量、发布时间排序规则、SEO 配置详解与上线后建议，并同步更新目录结构、修改个人信息指南、Nginx 部署与常见问题。
+
 ## [1.0.0] - 2026-12-19
 
 首个正式版本，完成 Fivk 个人主页的设计、开发、测试与文档。
@@ -53,4 +109,5 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.1.0]: https://fivk.cn/
 [1.0.0]: https://fivk.cn/
