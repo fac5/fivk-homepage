@@ -7,26 +7,6 @@
 
 export type SiteIconName = 'notebook-pen' | 'images' | 'folder';
 
-export type RssLiveMode = 'public-proxy' | 'same-origin' | 'off';
-
-export interface RssLink {
-  /** 页面上显示的文字 */
-  label: string;
-  /** RSS 订阅地址（用于访客点击订阅、构建时抓取快照与实时读取） */
-  url: string;
-  /**
-   * 浏览器端实时读取方式：
-   * - 'public-proxy'（默认）：通过公共跨域代理读取 rss.url，直接上传 dist/ 即可自动更新文章；
-   * - 'same-origin'：通过本站同源路径 livePath 读取，需要在 Nginx 配置一次反向代理；
-   * - 'off'：不请求实时数据，只展示构建时预渲染的三篇文章。
-   */
-  liveMode: RssLiveMode;
-  /** liveMode 为 'same-origin' 时使用的同源路径 */
-  livePath: string;
-  /** 读屏软件朗读的说明 */
-  ariaLabel: string;
-}
-
 export interface SiteEntry {
   /** 唯一标识，同时用于样式钩子 */
   id: string;
@@ -49,9 +29,8 @@ export interface RecordLink {
 
 export const siteConfig = {
   meta: {
-    title: 'Fivk 的个人主页',
-    canonicalUrl: 'https://fivk.cn/',
-    headerLabel: 'PERSONAL HOMEPAGE',
+    /** 顶部 Fivk. 旁边的小字，与网页标题呼应 */
+    headerLabel: '个人主页',
   },
 
   profile: {
@@ -74,20 +53,12 @@ export const siteConfig = {
     posts: '最近文章',
   },
 
-  /**
-   * RSS 订阅与文章配置：
-   * - url：访客点击订阅、构建时抓取快照、实时读取共用的博客 RSS 地址；
-   * - liveMode：默认 'public-proxy'，访客打开页面时浏览器通过公共跨域代理读取最新 RSS，
-   *   所以只上传 dist/ 也能自动同步新文章；想更稳定可改为 'same-origin'（需配置一次 Nginx），
-   *   改为 'off' 则只展示构建时快照、不发起任何额外请求。
-   */
+  /** RSS 订阅与构建时文章抓取共用的博客 RSS 地址 */
   rss: {
     label: 'RSS',
     url: 'https://blog.fivk.cn/feed/',
-    liveMode: 'public-proxy',
-    livePath: '/rss-feed',
     ariaLabel: '订阅 Fivk Blog 的 RSS',
-  } satisfies RssLink,
+  },
 
   sites: [
     {

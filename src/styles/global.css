@@ -225,11 +225,11 @@ svg {
 
 .site-header__label {
   color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   white-space: nowrap;
 }
 
@@ -838,8 +838,8 @@ svg {
   }
 
   .site-header__label {
-    font-size: 0.5625rem;
-    letter-spacing: 0.14em;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
   }
 }
 
