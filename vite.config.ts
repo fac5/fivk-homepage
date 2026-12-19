@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// 仅当 site.ts 里 rss.liveUrl 设为 '/rss-feed' 时才会用到下面的本地代理，
-// 用于在开发/预览时模拟线上 Nginx 的同源反向代理；默认留空时不发起任何请求。
+// 仅当 site.ts 里 rss.liveMode 设为 'same-origin' 时才会用到下面的本地代理，
+// 用于在开发/预览时模拟线上 Nginx 的同源反向代理；默认 'public-proxy' 不经过本地代理。
 const rssProxy = {
   '/rss-feed': {
     target: 'https://blog.fivk.cn',
