@@ -2,6 +2,45 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [1.2.0] - 2026-12-19
+
+新增 RSS 自动同步与安全部署方案：博客发布新文章后，首页自动更新，无需手动构建和上传。
+
+### 新增
+
+- `scripts/auto-sync.mjs` 与 `npm run sync`：一次完成“RSS 抓取 → 文章签名对比 → 有变化才构建 → 安全部署 → 校验/失败回滚”。
+- `scripts/lib/rss.mjs`：抽取 RSS 抓取、解析、时间排序、文章签名（SHA-256 短签名）与 `posts.json` 读写公共模块，供 `fetch-rss`、`prerender`、`auto-sync` 共用。
+- `scripts/lib/deploy.mjs`：纯 Node 安全部署（不依赖 rsync），包含产物完整性与签名校验、部署目录保护、备份轮转、先资源后 `index.html` 的原子替换、旧文件清理（保留 `.well-known/`）、本地与线上 HTTP 校验、失败自动回滚。
+- `deploy/fivk-sync.service`、`deploy/fivk-sync.timer`、`deploy/fivk-sync.env.example`：Linux `systemd` 定时同步配置，每 15 分钟检查一次（每小时 0、15、30、45 分）。
+- 构建标记 `dist/.fivk-homepage`（由 `scripts/prerender.mjs` 写入）：记录文章签名、构建时间与最新三篇，用于判断本地构建与线上部署是否最新。
+- 自动同步环境变量：`AUTO_SYNC_DEPLOY_DIR`、`AUTO_SYNC_VERIFY_URL`、`AUTO_SYNC_DEPLOY_INIT`、`AUTO_SYNC_FORCE`、`AUTO_SYNC_KEEP_BACKUPS`、`AUTO_SYNC_STATE_DIR`（以及沿用 `RSS_FEED_URL`）。
+
+### 变更
+
+- `scripts/fetch-rss.mjs` 改为复用公共模块，保持原有行为：无变化不改写 `posts.json`，抓取失败沿用旧数据。
+- `scripts/prerender.mjs` 在预渲染后追加写入构建标记。
+- `.gitignore` 忽略自动同步状态目录 `.sync/`（锁、日志、部署备份）。
+- 版本号更新为 `1.2.0`。
+
+### 可靠性与安全
+
+- 同步锁防止任务重叠，超过 10 分钟的异常残留锁自动清理；systemd 另设 180 秒超时。
+- 没有新文章时不构建不部署；构建成功但部署失败时，下次直接补部署，不重复构建。
+- 部署目标保护：拒绝磁盘根目录与项目根目录；非空且无 `.fivk-homepage` 标记的目录必须用 `AUTO_SYNC_DEPLOY_INIT=1` 显式确认后才接管。
+- 部署前自动备份当前站点，默认保留最近 5 份；部署或线上校验失败时自动回滚；首次部署校验失败清理未完成文件。
+- 同步日志写入 `.sync/auto-sync.log`，超过 1 MB 自动轮转。
+
+### 验证
+
+- 自动同步端到端检查 **12/12 通过**（本地模拟 RSS 源、临时部署目录与本地 HTTP 站点）：首次部署、无变化跳过、非空目录保护、显式接管并备份、强制同步与备份轮转、线上校验失败自动回滚、恢复后直接补部署、并发锁跳过、RSS 失败不改站点、首次校验失败清理半成品。
+- `npm ci`、`npm run typecheck`、`npm run build` 通过；13 种视口 0 失败，交互与 SEO 检查 24/24 通过。
+- `systemd` 单元需在 Linux 服务器上按 README 第八节启用；本机 Windows 环境无法实际启动 systemd，本次未登录或修改线上服务器。
+
+### 文档
+
+- `README.md` 新增“八、自动同步方案”：工作流程、环境变量、本地试跑、服务器 systemd 启用、日志与手动操作、可靠性设计；同步更新目录结构、命令、部署、SEO、FAQ 与版本记录。
+- 建议 Nginx 配置新增拒绝外部访问以点开头的内部文件（保留 `.well-known/`）。
+
 ## [1.1.1] - 2026-12-19
 
 ### 变更
@@ -120,6 +159,7 @@
 - 新增中文 `README.md`：项目介绍、设计说明、技术栈、目录结构、本地开发、个人信息修改指南、Git 管理、Linux + Nginx 部署与 HTTPS 配置、SEO、性能说明与常见问题。
 - 新增 `CHANGELOG.md` 记录版本更新内容。
 
+[1.2.0]: https://fivk.cn/
 [1.1.1]: https://fivk.cn/
 [1.1.0]: https://fivk.cn/
 [1.0.0]: https://fivk.cn/
