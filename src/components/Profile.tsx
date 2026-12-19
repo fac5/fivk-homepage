@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { siteConfig } from '../config/site';
 
 /**
@@ -8,14 +8,25 @@ import { siteConfig } from '../config/site';
 export function Profile() {
   const { profile, sections } = siteConfig;
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const avatarRef = useRef<HTMLImageElement>(null);
+
+  // 生产环境页面是预渲染的：如果头像在 React 接管之前就已加载失败，
+  // onError 不会再次触发，所以挂载后再检查一次图片状态。
+  useEffect(() => {
+    const image = avatarRef.current;
+    if (image && image.complete && image.naturalWidth === 0) {
+      setAvatarFailed(true);
+    }
+  }, []);
 
   return (
     <section className="profile reveal" style={{ animationDelay: '90ms' }} aria-labelledby="profile-name">
-      <p className="section-label">
-        <span className="section-label__index">{sections.about.index}</span>
-        <span className="section-label__line" aria-hidden="true" />
-        <span>{sections.about.title}</span>
-      </p>
+      <div className="section-heading">
+        <p className="section-heading__title">
+          <span className="section-heading__mark" aria-hidden="true" />
+          {sections.about}
+        </p>
+      </div>
 
       <div className="profile__head">
         <div className="avatar">
@@ -26,6 +37,7 @@ export function Profile() {
               </div>
             ) : (
               <img
+                ref={avatarRef}
                 className="avatar__image"
                 src={profile.avatar.src}
                 alt={profile.avatar.alt}

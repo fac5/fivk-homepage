@@ -1,11 +1,25 @@
+import { useEffect, useState } from 'react';
 import { siteConfig } from '../config/site';
 
+interface FooterProps {
+  /** 预渲染时的构建年份；客户端挂载后会更新为访问时的实际年份 */
+  initialYear?: number;
+}
+
 /**
- * 页脚：版权年份由 JavaScript 自动获取，备案号完整展示并分别链接到查询网站。
+ * 页脚：版权年份由 JavaScript 自动获取；ICP 备案号与公安备案号按标准格式展示，
+ * 分别链接到对应的官方查询网站。
  */
-export function Footer() {
+export function Footer({ initialYear }: FooterProps) {
   const { footer } = siteConfig;
-  const currentYear = new Date().getFullYear();
+  const [currentYear, setCurrentYear] = useState(
+    () => initialYear ?? new Date().getFullYear(),
+  );
+
+  useEffect(() => {
+    const actualYear = new Date().getFullYear();
+    setCurrentYear((previous) => (previous === actualYear ? previous : actualYear));
+  }, []);
 
   return (
     <footer className="site-footer reveal" style={{ animationDelay: '500ms' }}>
@@ -25,7 +39,7 @@ export function Footer() {
             >
               {footer.icp.label}
             </a>
-            <span className="site-footer__separator" aria-hidden="true" />
+            <span className="site-footer__divider" aria-hidden="true" />
             <a
               className="site-footer__record"
               href={footer.police.url}

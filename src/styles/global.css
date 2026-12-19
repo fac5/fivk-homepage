@@ -8,9 +8,10 @@
    5. 通用小节标签
    6. 个人介绍 Profile
    7. 个人网站入口 Sites
-   8. 页脚 Footer
-   9. 入场动效
-   10. 响应式与减少动态效果
+   8. 最新文章 LatestPosts
+   9. 页脚 Footer
+   10. 入场动效
+   11. 响应式与减少动态效果
    ========================================================================== */
 
 /* 1. 设计变量 ------------------------------------------------------------- */
@@ -189,8 +190,6 @@ svg {
 .site-header__inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
   padding-bottom: clamp(1rem, 2vw, 1.35rem);
   border-bottom: 1px solid var(--line-soft);
 }
@@ -234,50 +233,32 @@ svg {
   white-space: nowrap;
 }
 
-.site-header__page {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex: none;
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-
-.site-header__signal {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(182, 243, 107, 0.12);
-}
-
-/* 5. 通用小节标签 ---------------------------------------------------------- */
-.section-label {
+/* 5. 通用小节标题 Section heading ----------------------------------------- */
+.section-heading {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1rem, 2vw, 1.3rem);
+}
+
+.section-heading__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
-.section-label__index {
-  color: var(--accent);
-}
-
-.section-label__line {
-  width: 1.5rem;
-  height: 1px;
-  background-color: var(--line-strong);
+.section-heading__mark {
+  flex: none;
+  width: 3px;
+  height: 0.9rem;
+  border-radius: 999px;
+  background-color: var(--accent);
 }
 
 /* 6. 个人介绍 Profile ------------------------------------------------------ */
@@ -289,7 +270,6 @@ svg {
   display: flex;
   align-items: flex-end;
   gap: clamp(1.05rem, 2.2vw, 1.7rem);
-  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
 /* 头像：圆角方形，清透的 1px 描边，背后偏移一小圈的强调色细线 */
@@ -414,24 +394,6 @@ svg {
   min-width: 0;
 }
 
-.sites__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: clamp(1rem, 2vw, 1.35rem);
-}
-
-.sites__meta {
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-
 .site-list {
   display: grid;
   gap: 0.875rem;
@@ -511,85 +473,12 @@ svg {
   min-width: 0;
 }
 
-.site-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.14em;
-}
-
-.site-card__index {
-  color: var(--accent);
-}
-
-.site-card__slash {
-  color: var(--line-strong);
-}
-
-.site-card__kind {
-  color: var(--ink-faint);
-}
-
-.site-card__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.55rem;
-  margin-top: 0.55rem;
-}
-
 .site-card__name {
   color: var(--ink);
-  font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
-  font-weight: 680;
-  line-height: 1.25;
+  font-size: clamp(1.08rem, 1.45vw, 1.22rem);
+  font-weight: 660;
+  line-height: 1.3;
   letter-spacing: -0.015em;
-}
-
-/* 独立的 RSS 小胶囊：层级高于铺满卡片的主链接，点击互不冲突 */
-.site-card__rss {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.34rem 0.56rem 0.34rem 0.48rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background-color: rgba(11, 13, 15, 0.35);
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: 0.625rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition:
-    color 0.25s ease,
-    border-color 0.25s ease,
-    background-color 0.25s ease;
-}
-
-/* 把可点击范围向外扩大一些，视觉上仍然保持小巧 */
-.site-card__rss::before {
-  position: absolute;
-  inset: -8px;
-  content: '';
-}
-
-.site-card__rss:hover {
-  border-color: var(--accent-border);
-  background-color: var(--accent-soft);
-  color: var(--accent);
-}
-
-.site-card__rss:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
 }
 
 .site-card__link {
@@ -645,7 +534,137 @@ svg {
   transform: translate(2px, -2px);
 }
 
-/* 8. 页脚 Footer ----------------------------------------------------------- */
+/* 8. 最新文章 LatestPosts -------------------------------------------------- */
+.posts {
+  min-width: 0;
+  margin-top: clamp(3rem, 6.5vh, 4.5rem);
+}
+
+.posts__rss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+.posts__rss:hover {
+  color: var(--accent);
+}
+
+.posts__rss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.post-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.post-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.post-link {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.85rem, 2.4vw, 2rem);
+  margin-inline: -0.75rem;
+  padding: clamp(1rem, 1.8vw, 1.25rem) 0.75rem;
+  border-radius: 0.85rem;
+  color: var(--ink);
+  transition: background-color 0.3s ease;
+}
+
+.post-link:hover {
+  background-color: rgba(21, 25, 27, 0.72);
+}
+
+.post-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.post-date {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.post-title {
+  min-width: 0;
+  color: var(--ink);
+  font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+  transition: color 0.3s ease;
+}
+
+.post-arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    transform 0.4s var(--ease-out);
+}
+
+.post-link:hover .post-date {
+  color: var(--ink-muted);
+}
+
+.post-link:hover .post-title {
+  color: var(--accent);
+}
+
+.post-link:hover .post-arrow {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.posts__empty {
+  padding: 1.25rem 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.posts__empty a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 4px;
+}
+
+/* 9. 页脚 Footer ----------------------------------------------------------- */
 .site-footer {
   position: relative;
   z-index: 2;
@@ -656,8 +675,8 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem 1.5rem;
-  padding-top: clamp(1.2rem, 2.2vw, 1.55rem);
+  gap: 0.85rem 1.75rem;
+  padding-top: clamp(1.15rem, 2.2vw, 1.5rem);
   border-top: 1px solid var(--line-soft);
 }
 
@@ -667,7 +686,7 @@ svg {
   gap: 0.38rem;
   flex: none;
   color: var(--ink-faint);
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.7;
   letter-spacing: 0.01em;
@@ -685,15 +704,15 @@ svg {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.35rem 0.85rem;
+  gap: 0.4rem 1rem;
 }
 
 .site-footer__record {
   color: var(--ink-faint);
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.7;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   transition: color 0.25s ease;
 }
@@ -702,15 +721,14 @@ svg {
   color: var(--ink);
 }
 
-.site-footer__separator {
+.site-footer__divider {
   flex: none;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
+  width: 1px;
+  height: 0.7rem;
   background-color: var(--line-strong);
 }
 
-/* 9. 入场动效 -------------------------------------------------------------- */
+/* 10. 入场动效 -------------------------------------------------------------- */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -726,7 +744,7 @@ svg {
   animation: rise-in 0.8s var(--ease-out) both;
 }
 
-/* 10. 响应式与减少动态效果 ------------------------------------------------- */
+/* 11. 响应式与减少动态效果 ------------------------------------------------- */
 @media (max-width: 900px) {
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -749,11 +767,40 @@ svg {
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: 0.45rem;
+    gap: 0.35rem;
   }
 
-  .site-footer__separator {
+  .site-footer__divider {
     display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .posts {
+    margin-top: clamp(2.75rem, 7vh, 3.75rem);
+  }
+
+  .post-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 0.85rem;
+    margin-inline: -0.5rem;
+    padding: 1rem 0.5rem;
+  }
+
+  .post-date {
+    grid-column: 1 / -1;
+    font-size: 0.625rem;
+  }
+
+  .post-title {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .post-arrow {
+    width: 1.9rem;
+    height: 1.9rem;
   }
 }
 
@@ -774,10 +821,6 @@ svg {
     height: 2.1rem;
   }
 
-  .site-card__title {
-    margin-top: 0.5rem;
-  }
-
   .site-card__name {
     font-size: 1.0625rem;
   }
@@ -794,17 +837,9 @@ svg {
     font-size: 1.25rem;
   }
 
-  .site-header__label,
-  .site-header__page {
-    font-size: 0.5625rem;
-  }
-
   .site-header__label {
+    font-size: 0.5625rem;
     letter-spacing: 0.14em;
-  }
-
-  .site-header__page {
-    letter-spacing: 0.1em;
   }
 }
 

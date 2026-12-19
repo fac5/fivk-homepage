@@ -6,14 +6,36 @@
     <meta name="theme-color" content="#0B0D0F" />
     <meta name="color-scheme" content="dark" />
 
+    <!-- 基础 SEO -->
     <title>Fivk | Personal Homepage</title>
     <meta
       name="description"
-      content="Fivk 的个人主页。记录生活，探索技术，保持热爱。这里可以访问 Fivk Blog、Fivk Gallery 与 Fivk OpenList。"
+      content="Fivk 的个人主页。记录生活，探索技术，保持热爱。这里可以访问 Fivk Blog、Fivk Gallery 与 Fivk OpenList，查看最新文章、生活相册与个人文件空间。"
+    />
+    <meta
+      name="keywords"
+      content="Fivk, Fivk 个人主页, Fivk Blog, Fivk Gallery, Fivk OpenList, 个人主页, 个人博客, 博客, 相册, 文件空间"
     />
     <meta name="author" content="Fivk" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="applicable-device" content="pc,mobile" />
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
     <link rel="canonical" href="https://fivk.cn/" />
+
+    <!-- 站点图标与 RSS 发现 -->
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Fivk Blog RSS"
+      href="https://blog.fivk.cn/feed/"
+    />
+
+    <!-- 头像来源预连接 -->
+    <link rel="preconnect" href="https://q1.qlogo.cn" />
+    <link rel="dns-prefetch" href="https://q1.qlogo.cn" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -22,28 +44,82 @@
     <meta property="og:title" content="Fivk | Personal Homepage" />
     <meta
       property="og:description"
-      content="记录生活，探索技术，保持热爱。欢迎来到 Fivk 的个人主页。"
+      content="记录生活，探索技术，保持热爱。欢迎来到 Fivk 的个人主页，这里可以访问个人博客、相册与文件空间。"
     />
     <meta property="og:url" content="https://fivk.cn/" />
-    <meta
-      property="og:image"
-      content="https://q1.qlogo.cn/g?b=qq&amp;nk=11470226&amp;s=640"
-    />
-    <meta property="og:image:width" content="640" />
-    <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="Fivk 的头像" />
+    <meta property="og:image" content="https://fivk.cn/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Fivk 个人主页：记录生活，探索技术，保持热爱。" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Fivk | Personal Homepage" />
     <meta
       name="twitter:description"
-      content="记录生活，探索技术，保持热爱。欢迎来到 Fivk 的个人主页。"
+      content="记录生活，探索技术，保持热爱。欢迎来到 Fivk 的个人主页，这里可以访问个人博客、相册与文件空间。"
     />
-    <meta
-      name="twitter:image"
-      content="https://q1.qlogo.cn/g?b=qq&amp;nk=11470226&amp;s=640"
-    />
+    <meta name="twitter:image" content="https://fivk.cn/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Fivk 个人主页：记录生活，探索技术，保持热爱。" />
+
+    <!-- 结构化数据：ProfilePage + Person + WebSite -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://fivk.cn/#website",
+            "url": "https://fivk.cn/",
+            "name": "Fivk",
+            "alternateName": "Fivk | Personal Homepage",
+            "description": "Fivk 的个人主页。记录生活，探索技术，保持热爱。",
+            "inLanguage": "zh-CN",
+            "publisher": { "@id": "https://fivk.cn/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://fivk.cn/#webpage",
+            "url": "https://fivk.cn/",
+            "name": "Fivk | Personal Homepage",
+            "description": "Fivk 的个人主页，访问 Fivk Blog、Fivk Gallery 与 Fivk OpenList。",
+            "isPartOf": { "@id": "https://fivk.cn/#website" },
+            "about": { "@id": "https://fivk.cn/#person" },
+            "mainEntity": { "@id": "https://fivk.cn/#person" },
+            "primaryImageOfPage": { "@id": "https://fivk.cn/#og-image" },
+            "inLanguage": "zh-CN"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://fivk.cn/#person",
+            "name": "Fivk",
+            "url": "https://fivk.cn/",
+            "description": "一个喜欢探索技术、记录生活和发现美好事物的人。",
+            "image": {
+              "@type": "ImageObject",
+              "@id": "https://fivk.cn/#avatar",
+              "url": "https://q1.qlogo.cn/g?b=qq&nk=11470226&s=640",
+              "width": 640,
+              "height": 640
+            },
+            "sameAs": [
+              "https://blog.fivk.cn/",
+              "https://photo.fivk.cn/",
+              "https://open.fivk.cn/"
+            ]
+          },
+          {
+            "@type": "ImageObject",
+            "@id": "https://fivk.cn/#og-image",
+            "url": "https://fivk.cn/og-image.jpg",
+            "width": 1200,
+            "height": 630,
+            "caption": "Fivk 个人主页"
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
