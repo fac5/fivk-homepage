@@ -7,17 +7,22 @@
 
 export type SiteIconName = 'notebook-pen' | 'images' | 'folder';
 
+export type RssLiveMode = 'public-proxy' | 'same-origin' | 'off';
+
 export interface RssLink {
   /** 页面上显示的文字 */
   label: string;
-  /** RSS 订阅地址（用于访客点击订阅与构建时抓取） */
+  /** RSS 订阅地址（用于访客点击订阅、构建时抓取快照与实时读取） */
   url: string;
   /**
-   * 可选的实时读取地址，浏览器每次访问时请求它来刷新文章。
-   * - 留空（默认）：不发起任何请求，只展示构建时抓取并预渲染的三篇文章，直接上传 dist/ 即可，无需配置服务器。
-   * - 填 '/rss-feed'：需要按 README 第八节在 Nginx 配置同源反向代理，访客打开页面时自动更新到博客最新文章。
+   * 浏览器端实时读取方式：
+   * - 'public-proxy'（默认）：通过公共跨域代理读取 rss.url，直接上传 dist/ 即可自动更新文章；
+   * - 'same-origin'：通过本站同源路径 livePath 读取，需要在 Nginx 配置一次反向代理；
+   * - 'off'：不请求实时数据，只展示构建时预渲染的三篇文章。
    */
-  liveUrl: string;
+  liveMode: RssLiveMode;
+  /** liveMode 为 'same-origin' 时使用的同源路径 */
+  livePath: string;
   /** 读屏软件朗读的说明 */
   ariaLabel: string;
 }
@@ -70,14 +75,17 @@ export const siteConfig = {
   },
 
   /**
-   * RSS 订阅与文章快照配置：
-   * - url：访客点击订阅、构建脚本抓取快照使用的真实 RSS 地址；
-   * - liveUrl：可选的实时读取地址。默认留空，直接上传构建产物即可，不需要任何服务器配置。
+   * RSS 订阅与文章配置：
+   * - url：访客点击订阅、构建时抓取快照、实时读取共用的博客 RSS 地址；
+   * - liveMode：默认 'public-proxy'，访客打开页面时浏览器通过公共跨域代理读取最新 RSS，
+   *   所以只上传 dist/ 也能自动同步新文章；想更稳定可改为 'same-origin'（需配置一次 Nginx），
+   *   改为 'off' 则只展示构建时快照、不发起任何额外请求。
    */
   rss: {
     label: 'RSS',
     url: 'https://blog.fivk.cn/feed/',
-    liveUrl: '',
+    liveMode: 'public-proxy',
+    livePath: '/rss-feed',
     ariaLabel: '订阅 Fivk Blog 的 RSS',
   } satisfies RssLink,
 
