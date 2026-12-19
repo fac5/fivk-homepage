@@ -1,7 +1,8 @@
 import { siteConfig } from '../config/site';
 
 /**
- * 页脚：版权年份由 JavaScript 自动获取，备案号完整展示并分别链接到查询网站。
+ * 页脚：版权年份由 JavaScript 自动获取；ICP 备案号与公安备案号按标准格式展示，
+ * 分别链接到对应的官方查询网站。
  */
 export function Footer() {
   const { footer } = siteConfig;
@@ -25,7 +26,7 @@ export function Footer() {
             >
               {footer.icp.label}
             </a>
-            <span className="site-footer__separator" aria-hidden="true" />
+            <span className="site-footer__divider" aria-hidden="true" />
             <a
               className="site-footer__record"
               href={footer.police.url}

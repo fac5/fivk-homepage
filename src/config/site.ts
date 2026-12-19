@@ -30,7 +30,7 @@ export interface SiteEntry {
 }
 
 export interface RecordLink {
-  /** 完整备案号，请保持原样 */
+  /** 标准格式的完整备案号 */
   label: string;
   /** 备案查询地址 */
   url: string;
@@ -97,11 +97,11 @@ export const siteConfig = {
   footer: {
     copyrightName: 'Fivk.',
     icp: {
-      label: '黔ICP备案[2022009864号-1]',
+      label: '黔ICP备2022009864号-1',
       url: 'https://beian.miit.gov.cn/',
     } satisfies RecordLink,
     police: {
-      label: '黔公安备案[52262702000070]',
+      label: '贵公网安备 52262702000070号',
       url: 'https://beian.mps.gov.cn/#/query/webSearch?code=52262702000070',
     } satisfies RecordLink,
   },
