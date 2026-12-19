@@ -405,7 +405,198 @@ svg {
   background-color: var(--line-strong);
 }
 
-/* 7. 入场动效 -------------------------------------------------------------- */
+/* 7. 个人网站入口 Sites ---------------------------------------------------- */
+.sites {
+  min-width: 0;
+}
+
+.sites__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1rem, 2vw, 1.35rem);
+}
+
+.sites__meta {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.site-list {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-list__item {
+  min-width: 0;
+}
+
+.site-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.9rem, 1.8vw, 1.3rem);
+  padding: clamp(1.05rem, 2vw, 1.35rem) clamp(1.05rem, 2.2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background-color: var(--surface);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.025),
+    0 20px 38px -30px rgba(0, 0, 0, 0.95);
+  transition:
+    transform 0.4s var(--ease-out),
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    box-shadow 0.4s var(--ease-out);
+}
+
+.site-card:hover {
+  border-color: var(--accent-border);
+  background-color: var(--surface-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 26px 46px -28px rgba(0, 0, 0, 0.95);
+  transform: translateY(-2px);
+}
+
+.site-card:active {
+  transform: translateY(0);
+}
+
+/* 主链接铺满卡片，键盘聚焦时高亮整张卡片 */
+.site-card:has(.site-card__link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.site-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(2.875rem, 4.2vw, 3.25rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.95rem;
+  background-color: var(--surface-soft);
+  color: var(--ink);
+  transition:
+    color 0.35s ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.45s var(--ease-out);
+}
+
+.site-card:hover .site-card__icon {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--bg);
+  transform: translateY(-1px);
+}
+
+.site-card__body {
+  min-width: 0;
+}
+
+.site-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+}
+
+.site-card__index {
+  color: var(--accent);
+}
+
+.site-card__slash {
+  color: var(--line-strong);
+}
+
+.site-card__kind {
+  color: var(--ink-faint);
+}
+
+.site-card__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  margin-top: 0.55rem;
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 1.4vw, 1.2rem);
+  font-weight: 680;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.site-card__link {
+  color: inherit;
+}
+
+.site-card__link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 1.25rem;
+  content: '';
+}
+
+.site-card__link:focus-visible {
+  outline: none;
+}
+
+.site-card__description {
+  margin-top: 0.3rem;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+  transition: color 0.35s ease;
+}
+
+.site-card:hover .site-card__description {
+  color: #a5acae;
+}
+
+.site-card__arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink-muted);
+  transition:
+    color 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease,
+    transform 0.45s var(--ease-out);
+}
+
+.site-card:hover .site-card__arrow {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+/* 8. 入场动效 -------------------------------------------------------------- */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -421,7 +612,45 @@ svg {
   animation: rise-in 0.8s var(--ease-out) both;
 }
 
-/* 8. 响应式与减少动态效果 -------------------------------------------------- */
+/* 9. 响应式与减少动态效果 -------------------------------------------------- */
+@media (max-width: 900px) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(2.75rem, 6vw, 3.5rem);
+  }
+
+  .profile {
+    max-width: 34rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-card {
+    gap: 0.85rem;
+    padding: 1.05rem;
+    border-radius: 1.15rem;
+  }
+
+  .site-card__icon {
+    width: 2.75rem;
+    border-radius: 0.85rem;
+  }
+
+  .site-card__arrow {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .site-card__name {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .site-card__description {
+    font-size: 0.8125rem;
+  }
+}
+
 @media (max-width: 480px) {
   .site-header__identity {
     gap: 0.7rem;

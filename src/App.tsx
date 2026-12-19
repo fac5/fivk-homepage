@@ -1,5 +1,6 @@
 import { Header } from './components/Header';
 import { Profile } from './components/Profile';
+import { SiteLinks } from './components/SiteLinks';
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
         <div className="shell">
           <div className="home-layout">
             <Profile />
+            <SiteLinks />
           </div>
         </div>
       </main>
