@@ -11,7 +11,8 @@ const snapshotPosts: FeedPost[] = (postsData.items as FeedPost[]).slice(0, 3);
 /**
  * 最新文章：
  * 1. 首屏直接展示构建时预渲染的三篇文章（爬虫与禁用 JS 时也能看到）；
- * 2. 页面加载后浏览器通过公共跨域代理读取最新 RSS，有新文章立即原地更新；
+ * 2. 页面加载后浏览器通过公共跨域代理读取 RSS，只把构建之后新发布的文章
+ *    补到最前面；代理缓存里的旧文或已删除文章不会覆盖、也不会加回快照；
  * 3. 代理超时或全部失败时，安静地保留预渲染快照。
  */
 export function LatestPosts() {
@@ -22,12 +23,15 @@ export function LatestPosts() {
   useEffect(() => {
     let cancelled = false;
 
-    fetchLivePosts(rss.url)
+    fetchLivePosts(rss.url, __BUILD_TIME__)
       .then((items) => {
-        if (cancelled) return;
+        if (cancelled || items.length === 0) return;
         setLivePosts((previous) => {
           const current = previous ?? snapshotPosts;
-          return sameFeedPosts(current, items) ? previous : items;
+          const merged = [...items, ...snapshotPosts]
+            .filter((post, index, list) => list.findIndex((item) => item.url === post.url) === index)
+            .slice(0, 3);
+          return sameFeedPosts(current, merged) ? previous : merged;
         });
       })
       .catch(() => {

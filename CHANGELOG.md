@@ -2,6 +2,13 @@
 
 本项目遵循 [语义化版本（Semantic Versioning）](https://semver.org/lang/zh-CN/)，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [Unreleased]
+
+### 修复
+
+- 修复删除博客文章后首页“先正确、约 1 秒后已删除文章又出现”的问题：根因是公共代理 `rss2json` 服务端缓存订阅源（`max-age=7200`，缓存中仍含已删除文章），页面加载后的实时读取用旧缓存覆盖了构建快照。现在实时读取改为**只做增量**：`fetchLivePosts(rssUrl, since)` 只采纳发布时间晚于本次构建时间（`vite.config.ts` 注入的 `__BUILD_TIME__`）的文章，`LatestPosts` 把新文章补到快照前三位，不覆盖、不删除快照条目，因此旧缓存里的已删除文章会被忽略。
+- 同步更新 `README.md` 的实时更新说明与常见问题。
+
 ## [1.5.0] - 2026-12-19
 
 页面顶部辅助文字改为中文“个人主页”，并精简项目代码与使用文档。
